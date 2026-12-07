@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0b1f33">
+  <meta name="description" content="MUHDORA — Every Service. One Place. Find and request trusted services.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <title>MUHDORA — Every Service. One Place.</title>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#" aria-label="MUHDORA home"><span class="brand-mark">M</span><span>MUHDORA<small>EVERY SERVICE. ONE PLACE.</small></span></a>
+  <nav><a href="#services">Services</a><a href="#how">How it works</a><a href="#providers">For providers</a></nav>
+  <a class="nav-cta" href="#request">Request a service</a>
+</header>
+<main>
+  <section class="hero">
+    <div class="hero-copy">
+      <span class="eyebrow">YOUR EVERYDAY SERVICE MARKETPLACE</span>
+      <h1>Every service.<br><em>One place.</em></h1>
+      <p>Find service professionals, compare quotes and arrange the help you need — for your home, business or organisation.</p>
+      <div class="hero-actions"><a class="button primary" href="#request">Request a service</a><a class="button secondary" href="#services">Explore services</a></div>
+      <p class="launch-note">Launching in Katsina, Kaduna and Abuja.</p>
+    </div>
+    <div class="hero-panel">
+      <div class="panel-top"><span class="dot"></span> FIND THE RIGHT HELP</div>
+      <div class="search-card"><span>What service do you need?</span><a href="#request">Start a request →</a></div>
+      <div class="mini-grid"><div><b>Home</b><small>Repairs & cleaning</small></div><div><b>Business</b><small>Professional support</small></div><div><b>Moving</b><small>Transport & lifting</small></div><div><b>Events</b><small>Planning & catering</small></div></div>
+      <div class="trust-line">One marketplace for everyday needs.</div>
+    </div>
+  </section>
+
+  <section class="section" id="services">
+    <div class="section-heading"><div><span class="eyebrow">EXPLORE THE MARKETPLACE</span><h2>What do you need help with?</h2></div><p>Choose a category to begin. More services will be added as MUHDORA grows.</p></div>
+    <div class="service-grid" id="serviceGrid"></div>
+  </section>
+
+  <section class="request-section" id="request">
+    <div class="request-intro"><span class="eyebrow">GET STARTED</span><h2>Tell us what you need.</h2><p>Describe the job and your location. In this early preview, requests are not sent to providers yet.</p><div class="preview-label">EARLY PREVIEW — NO LIVE BOOKINGS OR PAYMENTS</div></div>
+    <form id="requestForm" class="request-form">
+      <label>Service category<select id="category" required><option value="">Choose a category</option></select></label>
+      <label>Your location<select id="location" required><option value="">Choose a launch location</option><option>Katsina State</option><option>Kaduna State</option><option>Abuja (FCT)</option><option>Another location (waitlist only)</option></select></label>
+      <label>Describe the service you need<textarea id="details" rows="4" placeholder="Tell us what needs to be done..." required></textarea></label>
+      <div class="form-row"><label>Preferred date<input id="date" type="date"></label><label>Contact name<input id="name" type="text" placeholder="Your name" required></label></div>
+      <label>Phone number<input id="phone" type="tel" placeholder="e.g. 08012345678" required></label>
+      <button class="button primary full" type="submit">Preview my request</button>
+      <p class="form-message" id="formMessage" role="status"></p>
+    </form>
+  </section>
+
+  <section class="section steps" id="how"><span class="eyebrow">SIMPLE BY DESIGN</span><h2>How MUHDORA will work</h2><div class="step-grid">
+    <article><span>01</span><h3>Tell us what you need</h3><p>Choose a service, describe the job and share your location.</p></article>
+    <article><span>02</span><h3>Compare providers</h3><p>Receive suitable offers and compare quotes, experience and reviews.</p></article>
+    <article><span>03</span><h3>Book with confidence</h3><p>Approve the quote, agree on the work and confirm completion.</p></article>
+  </div></section>
+
+  <section class="provider-band" id="providers"><div><span class="eyebrow">FOR SERVICE PROFESSIONALS</span><h2>Grow your business with MUHDORA.</h2><p>We're preparing a marketplace where skilled providers and companies can showcase their services and connect with customers.</p></div><a class="button light" href="mailto:hello@muhdora.com?subject=Provider%20interest">Register your interest</a></section>
+</main>
+<footer><a class="brand footer-brand" href="#"><span class="brand-mark">M</span><span>MUHDORA<small>EVERY SERVICE. ONE PLACE.</small></span></a><p>© <span id="year"></span> MUHDORA. A service marketplace in development.</p><small>Provider verification, live bookings and payments will be introduced in later stages.</small></footer>
+<script src="app.js"></script>
+</body>
+</html>
