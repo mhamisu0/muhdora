@@ -13,8 +13,8 @@
 <body>
 <header class="topbar">
   <a class="brand" href="./" aria-label="MUHDORA home"><span class="brand-mark">M</span><span>MUHDORA<small>EVERY SERVICE. ONE PLACE.</small></span></a>
-  <nav><a href="#services">Explore services</a><a href="#how">How it works</a><a href="#providers">Become a provider</a></nav>
-  <div class="account-nav"><a href="login.html">Sign in</a><a class="nav-cta" href="signup.html">Create account</a></div>
+  <nav id="mainNav" hidden><a href="#services">Explore services</a><a href="#how">How it works</a><a href="#providers">Become a provider</a></nav>
+  <div class="account-nav" id="accountNav"><a id="signInLink" href="login.html">Sign in</a><a class="nav-cta" id="signUpLink" href="signup.html">Create account</a><a id="signOutLink" href="#" hidden>Sign out</a></div>
 </header>
 <main>
   <section class="hero">
@@ -22,7 +22,7 @@
       <span class="eyebrow">YOUR EVERYDAY SERVICE MARKETPLACE</span>
       <h1>Every service.<br><em>One place.</em></h1>
       <p>Find service professionals, compare quotes and arrange the help you need — for your home, business or organisation.</p>
-      <div class="hero-actions"><a class="button primary" href="#request">Request a service</a><a class="button secondary" href="#services">Explore services</a></div>
+      <div class="hero-actions" id="guestActions"><a class="button primary" href="signup.html">Create your account</a><a class="button secondary" href="login.html">Sign in</a></div><div class="hero-actions" id="memberActions" hidden><a class="button primary" href="#request">Request a service</a><a class="button secondary" href="#services">Explore all services</a></div>
       <p class="launch-note">Launching in Katsina, Kaduna and Abuja.</p>
     </div>
     <div class="hero-panel">
@@ -52,13 +52,13 @@
     </form>
   </section>
 
-  <section class="section steps" id="how"><span class="eyebrow">SIMPLE BY DESIGN</span><h2>How MUHDORA will work</h2><div class="step-grid">
+  <section class="section steps" id="how" hidden><span class="eyebrow">SIMPLE BY DESIGN</span><h2>How MUHDORA will work</h2><div class="step-grid">
     <article><span>01</span><h3>Tell us what you need</h3><p>Choose a service, describe the job and share your location.</p></article>
     <article><span>02</span><h3>Compare providers</h3><p>Receive suitable offers and compare quotes, experience and reviews.</p></article>
     <article><span>03</span><h3>Book with confidence</h3><p>Approve the quote, agree on the work and confirm completion.</p></article>
   </div></section>
 
-  <section class="provider-band" id="providers"><div><span class="eyebrow">FOR SERVICE PROFESSIONALS</span><h2>Grow your business with MUHDORA.</h2><p>We're preparing a marketplace where skilled providers and companies can showcase their services and connect with customers.</p></div><a class="button light" href="mailto:hello@muhdora.com?subject=Provider%20interest">Register your interest</a></section>
+  <section class="provider-band" id="providers" hidden><div><span class="eyebrow">FOR SERVICE PROFESSIONALS</span><h2>Grow your business with MUHDORA.</h2><p>We're preparing a marketplace where skilled providers and companies can showcase their services and connect with customers.</p></div><a class="button light" href="mailto:hello@muhdora.com?subject=Provider%20interest">Register your interest</a></section>
 </main>
 <footer><a class="brand footer-brand" href="./"><span class="brand-mark">M</span><span>MUHDORA<small>EVERY SERVICE. ONE PLACE.</small></span></a><p>© <span id="year"></span> MUHDORA. A service marketplace in development.</p><small>Provider verification, live bookings and payments will be introduced in later stages.</small></footer>
 
