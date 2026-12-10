@@ -30,6 +30,7 @@ function showMessage(id, text) {
 // Render a limited preview for guests and the full marketplace for signed-in members.
 const grid = get("serviceGrid");
 const categorySelect = get("category");
+const requestSection = get("request");
 const requestForm = get("requestForm");
 const requestAccessMessage = get("requestAccessMessage");
 const mainNav = get("mainNav");
@@ -69,6 +70,7 @@ function applyAccess(isMember) {
   if (mainNav) mainNav.hidden = !isMember;
   if (howSection) howSection.hidden = !isMember;
   if (providersSection) providersSection.hidden = !isMember;
+  if (requestSection) requestSection.hidden = !isMember;
   if (requestForm) requestForm.hidden = !isMember;
   if (requestAccessMessage) requestAccessMessage.hidden = isMember;
   if (guestActions) guestActions.hidden = isMember;
