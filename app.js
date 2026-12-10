@@ -43,6 +43,7 @@ const signUpLink = get("signUpLink");
 const signOutLink = get("signOutLink");
 const memberContent = get("memberContent");
 const memberFooter = get("memberFooter");
+const guestLanding = get("guestLanding");
 
 function renderServices(isMember) {
   if (!grid) return;
@@ -68,6 +69,7 @@ function renderServices(isMember) {
 }
 
 function applyAccess(isMember) {
+  if (guestLanding) guestLanding.hidden = isMember;
   if (memberContent) memberContent.hidden = !isMember;
   if (memberFooter) memberFooter.hidden = !isMember;
   renderServices(isMember);
