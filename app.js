@@ -20,159 +20,256 @@ const services = [
 
 const supabaseClient = window.muhdoraSupabase;
 
-const grid = document.getElementById("serviceGrid");
-const select = document.getElementById("category");
+const get = id => document.getElementById(id);
 
-services.forEach(([icon, name, desc]) => {
-  const card = document.createElement("article");
-  card.className = "service-card";
-  card.innerHTML = `<div class="service-icon">${icon}</div><h3>${name}</h3><p>${desc}</p>`;
+function showMessage(id, text) {
+  const element = get(id);
+  if (element) element.textContent = text;
+}
 
-  card.addEventListener("click", () => {
-    select.value = name;
-    document.getElementById("request").scrollIntoView({behavior:"smooth"});
+// Display service categories
+const grid = get("serviceGrid");
+const categorySelect = get("category");
+
+if (grid && categorySelect) {
+  grid.innerHTML = "";
+  categorySelect.innerHTML = '<option value="">Choose a category</option>';
+
+  services.forEach(([icon, name, description]) => {
+    const card = document.createElement("article");
+    card.className = "service-card";
+    card.innerHTML =
+      `<div class="service-icon">${icon}</div>
+       <h3>${name}</h3>
+       <p>${description}</p>`;
+
+    card.addEventListener("click", () => {
+      categorySelect.value = name;
+      get("request")?.scrollIntoView({ behavior: "smooth" });
+    });
+
+    grid.appendChild(card);
+
+    const option = document.createElement("option");
+    option.value = name;
+    option.textContent = name;
+    categorySelect.appendChild(option);
   });
+}
 
-  grid.appendChild(card);
+if (get("year")) {
+  get("year").textContent = new Date().getFullYear();
+}
 
-  const option = document.createElement("option");
-  option.value = name;
-  option.textContent = name;
-  select.appendChild(option);
-});
+// CUSTOMER AND PROVIDER REGISTRATION
+const signupForm = get("signupForm");
 
-document.getElementById("year").textContent = new Date().getFullYear();
+if (signupForm) {
+  signupForm.addEventListener("submit", async event => {
+    event.preventDefault();
 
-// Registration
-const signupForm = document.getElementById("signupForm");
+    const button = signupForm.querySelector('button[type="submit"]');
 
-signupForm.addEventListener("submit", async (e) => {
-  e.preventDefault();
+    const name = get("signupName")?.value.trim();
+    const email = get("signupEmail")?.value.trim();
+    const phone = get("signupPhone")?.value.trim();
+    const accountType = get("signupType")?.value;
+    const password = get("signupPassword")?.value;
+    const confirmPassword = get("confirmPassword")?.value;
 
-  const message = document.getElementById("signupMessage");
-  const name = document.getElementById("signupName").value.trim();
-  const email = document.getElementById("signupEmail").value.trim();
-  const phone = document.getElementById("signupPhone").value.trim();
-  const accountType = document.getElementById("signupType").value;
-  const password = document.getElementById("signupPassword").value;
-  const confirmPassword = document.getElementById("confirmPassword").value;
+    if (password !== confirmPassword) {
+      showMessage("signupMessage", "Your passwords do not match.");
+      return;
+    }
 
-  if (password !== confirmPassword) {
-    message.textContent = "Your passwords do not match.";
-    return;
-  }
+    if (password.length < 8) {
+      showMessage("signupMessage", "Your password must contain at least 8 characters.");
+      return;
+    }
 
-  if (!supabaseClient) {
-    message.textContent = "Connection error. Please try again later.";
-    return;
-  }
+    if (!supabaseClient) {
+      showMessage("signupMessage", "Connection error: MUHDORA could not connect to Supabase. Please try again later.");
+      return;
+    }
 
-  message.textContent = "Creating your account...";
+    if (button) button.disabled = true;
+    showMessage("signupMessage", "Creating your account. Please wait...");
 
-  const { data, error } = await supabaseClient.auth.signUp({
-    email,
-    password,
-    options: {
-      data: {
-        full_name: name,
-        phone: phone,
-        account_type: accountType
+    try {
+      const { data, error } = await supabaseClient.auth.signUp({
+        email,
+        password,
+        options: {
+          emailRedirectTo: "https://mhamisu0.github.io/muhdora/",
+          data: {
+            full_name: name,
+            phone: phone,
+            account_type: accountType
+          }
+        }
+      });
+
+      if (error) {
+        showMessage("signupMessage", "Registration failed: " + error.message);
+        return;
       }
+
+      if (data.user && data.user.identities?.length === 0) {
+        showMessage(
+          "signupMessage",
+          "An account may already exist with this email. Please try logging in instead."
+        );
+        return;
+      }
+
+      if (data.session) {
+        showMessage(
+          "signupMessage",
+          "Your account has been created successfully. Welcome to MUHDORA!"
+        );
+        signupForm.reset();
+      } else {
+        showMessage(
+          "signupMessage",
+          "Your account has been created. Please check your email for the verification link."
+        );
+      }
+
+    } catch (error) {
+      showMessage(
+        "signupMessage",
+        "Unexpected error: " + (error.message || "Please check your internet connection and try again.")
+      );
+    } finally {
+      if (button) button.disabled = false;
     }
   });
+}
 
-  if (error) {
-    message.textContent = error.message;
-    return;
-  }
+// EMAIL LOGIN
+const loginForm = get("loginForm");
+const loginIdentity = get("loginIdentity");
 
-  if (data.session) {
-    message.textContent = "Account created successfully. Welcome to MUHDORA!";
-  } else {
-    message.textContent = "Account created! Please check your email for the verification link before logging in.";
-  }
+if (loginIdentity) {
+  loginIdentity.type = "email";
+  loginIdentity.placeholder = "Enter your email address";
+}
 
-  signupForm.reset();
-});
+if (loginForm) {
+  loginForm.addEventListener("submit", async event => {
+    event.preventDefault();
 
-// Login: email and password
-const loginForm = document.getElementById("loginForm");
+    const button = loginForm.querySelector('button[type="submit"]');
+    const email = loginIdentity?.value.trim();
+    const password = get("loginPassword")?.value;
 
-document.getElementById("loginIdentity").type = "email";
-document.getElementById("loginIdentity").placeholder = "Enter your email address";
+    if (!supabaseClient) {
+      showMessage("loginMessage", "Connection error: MUHDORA could not connect to Supabase.");
+      return;
+    }
 
-loginForm.addEventListener("submit", async (e) => {
-  e.preventDefault();
+    if (button) button.disabled = true;
+    showMessage("loginMessage", "Signing in. Please wait...");
 
-  const message = document.getElementById("loginMessage");
-  const email = document.getElementById("loginIdentity").value.trim();
-  const password = document.getElementById("loginPassword").value;
+    try {
+      const { data, error } =
+        await supabaseClient.auth.signInWithPassword({
+          email,
+          password
+        });
 
-  if (!supabaseClient) {
-    message.textContent = "Connection error. Please try again later.";
-    return;
-  }
+      if (error) {
+        showMessage("loginMessage", "Login failed: " + error.message);
+        return;
+      }
 
-  message.textContent = "Signing in...";
+      if (data.user) {
+        showMessage(
+          "loginMessage",
+          "Login successful! Welcome back to MUHDORA."
+        );
+      }
 
-  const { error } = await supabaseClient.auth.signInWithPassword({
-    email,
-    password
+    } catch (error) {
+      showMessage(
+        "loginMessage",
+        "Unexpected error: " + (error.message || "Please check your internet connection.")
+      );
+    } finally {
+      if (button) button.disabled = false;
+    }
   });
+}
 
-  if (error) {
-    message.textContent = error.message;
-    return;
-  }
+// FORGOT PASSWORD - EMAIL RECOVERY
+if (loginForm) {
+  const recoveryButton = document.createElement("button");
+  recoveryButton.type = "button";
+  recoveryButton.className = "button secondary";
+  recoveryButton.textContent = "Forgot password?";
 
-  message.textContent = "Login successful! Welcome back to MUHDORA.";
-});
+  const recoveryMessage = document.createElement("p");
+  recoveryMessage.setAttribute("role", "status");
 
-// Password recovery by email
-const recoveryButton = document.createElement("button");
-recoveryButton.type = "button";
-recoveryButton.className = "button secondary";
-recoveryButton.textContent = "Forgot password?";
-loginForm.appendChild(recoveryButton);
+  loginForm.appendChild(recoveryButton);
+  loginForm.appendChild(recoveryMessage);
 
-const recoveryMessage = document.createElement("p");
-recoveryMessage.setAttribute("role", "status");
-loginForm.appendChild(recoveryMessage);
+  recoveryButton.addEventListener("click", async () => {
+    const email = loginIdentity?.value.trim();
 
-recoveryButton.addEventListener("click", async () => {
-  const email = document.getElementById("loginIdentity").value.trim();
+    if (!email) {
+      recoveryMessage.textContent = "Enter your email address first.";
+      return;
+    }
 
-  if (!email) {
-    recoveryMessage.textContent = "Enter your email address first.";
-    return;
-  }
+    if (!supabaseClient) {
+      recoveryMessage.textContent = "Supabase connection is unavailable.";
+      return;
+    }
 
-  recoveryMessage.textContent = "Sending recovery email...";
+    recoveryButton.disabled = true;
+    recoveryMessage.textContent = "Sending recovery email...";
 
-  const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
-    redirectTo: window.location.origin
+    try {
+      const { error } =
+        await supabaseClient.auth.resetPasswordForEmail(email, {
+          redirectTo: "https://mhamisu0.github.io/muhdora/"
+        });
+
+      recoveryMessage.textContent = error
+        ? "Recovery failed: " + error.message
+        : "If an account exists for this email, a recovery link has been sent.";
+
+    } catch (error) {
+      recoveryMessage.textContent =
+        "Unexpected error: " + (error.message || "Please try again.");
+    } finally {
+      recoveryButton.disabled = false;
+    }
   });
+}
 
-  recoveryMessage.textContent = error
-    ? error.message
-    : "If an account exists for this email, a password recovery link has been sent.";
-});
+// SERVICE REQUEST PREVIEW
+const requestForm = get("requestForm");
 
-// Existing service request preview
-document.getElementById("requestForm").addEventListener("submit", e => {
-  e.preventDefault();
+if (requestForm) {
+  requestForm.addEventListener("submit", event => {
+    event.preventDefault();
 
-  const loc = document.getElementById("location").value;
-  const msg = loc.startsWith("Another")
-    ? "Thank you. Your interest is noted in this preview. Live waitlist submission will be added later."
-    : "Your request preview is ready. This demo does not send it to a provider or store personal details. Live requests will be enabled after the platform backend is connected.";
+    const location = get("location")?.value || "";
 
-  document.getElementById("formMessage").textContent = msg;
-});
+    const message = location.startsWith("Another")
+      ? "Thank you. Your interest is noted in this preview. Live waitlist submission will be added later."
+      : "Your request preview is ready. This demo does not send it to a provider or store personal details. Live requests will be enabled after the platform backend is connected.";
 
-// Service worker
+    showMessage("formMessage", message);
+  });
+}
+
+// SERVICE WORKER
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js").catch(() => {});
+    navigator.serviceWorker.register("./sw.js")
+      .catch(error => console.error("Service worker error:", error));
   });
-    }
+   }
