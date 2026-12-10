@@ -28,7 +28,8 @@ if(login) login.addEventListener("submit",async e=>{
   try {
     const {data,error}=await client.auth.signInWithPassword({email:el("loginIdentity").value.trim(),password:el("loginPassword").value});
     if(error) return message("loginMessage","Sign in failed: "+error.message);
-    message("loginMessage","Signed in successfully. Your account area is the next feature being prepared.");
+    message("loginMessage","Signed in successfully. Opening the MUHDORA marketplace...");
+    window.location.replace("./");
   } catch(err) { message("loginMessage","Unable to sign in. Please try again."); }
   finally { button.disabled=false; }
 });
