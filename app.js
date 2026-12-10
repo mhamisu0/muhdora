@@ -61,19 +61,52 @@ if (get("year")) {
   get("year").textContent = new Date().getFullYear();
 }
 
-// SERVICE REQUEST PREVIEW
+// ACCOUNT-GATED SERVICE REQUEST PREVIEW
 const requestForm = get("requestForm");
+const requestAccessMessage = get("requestAccessMessage");
+
+async function updateRequestAccess() {
+  if (!requestForm) return;
+  const client = window.muhdoraSupabase;
+  let session = null;
+  try {
+    if (client) {
+      const { data, error } = await client.auth.getSession();
+      if (!error) session = data.session;
+    }
+  } catch (error) {
+    console.error("Could not verify account session:", error);
+  }
+  requestForm.hidden = !session;
+  if (requestAccessMessage) requestAccessMessage.hidden = !!session;
+}
 
 if (requestForm) {
-  requestForm.addEventListener("submit", event => {
+  updateRequestAccess();
+  window.muhdoraSupabase?.auth.onAuthStateChange((_event, session) => {
+    requestForm.hidden = !session;
+    if (requestAccessMessage) requestAccessMessage.hidden = !!session;
+  });
+  requestForm.addEventListener("submit", async event => {
     event.preventDefault();
-
+    const client = window.muhdoraSupabase;
+    if (!client) {
+      showMessage("formMessage", "Account verification is unavailable. Please sign in again.");
+      requestForm.hidden = true;
+      if (requestAccessMessage) requestAccessMessage.hidden = false;
+      return;
+    }
+    const { data, error } = await client.auth.getSession();
+    if (error || !data.session) {
+      showMessage("formMessage", "Please sign in or create an account before requesting a service.");
+      requestForm.hidden = true;
+      if (requestAccessMessage) requestAccessMessage.hidden = false;
+      return;
+    }
     const location = get("location")?.value || "";
-
     const message = location.startsWith("Another")
       ? "Thank you. Your interest is noted in this preview. Live waitlist submission will be added later."
       : "Your request preview is ready. This demo does not send it to a provider or store personal details. Live requests will be enabled after the platform backend is connected.";
-
     showMessage("formMessage", message);
   });
 }
