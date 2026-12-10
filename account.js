@@ -1,4 +1,11 @@
 const client = window.muhdoraSupabase;
+
+// Keep already-authenticated users out of the sign-in and registration pages.
+if (client) {
+  client.auth.getSession().then(({ data, error }) => {
+    if (!error && data.session) window.location.replace("./");
+  }).catch(error => console.error("Could not check existing session:", error));
+}
 const el = id => document.getElementById(id);
 const message = (id, text) => { if (el(id)) el(id).textContent = text; };
 
