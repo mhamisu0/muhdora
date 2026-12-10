@@ -39,8 +39,9 @@
   </section>
 
   <section class="request-section" id="request">
-    <div class="request-intro"><span class="eyebrow">GET STARTED</span><h2>Tell us what you need.</h2><p>Describe the job and your location. You can submit a request without creating an account.</p><div class="preview-label">NO ACCOUNT REQUIRED TO SEND A REQUEST</div></div>
-    <form id="requestForm" class="request-form">
+    <div class="request-intro"><span class="eyebrow">GET STARTED</span><h2>Tell us what you need.</h2><p>Sign in or create an account before accessing the service request form.</p><div class="preview-label">ACCOUNT REQUIRED TO REQUEST A SERVICE</div></div>
+    <div id="requestAccessMessage" class="request-form"><p>Please sign in or create a MUHDORA account to request a service.</p><div class="hero-actions"><a class="button primary" href="login.html">Sign in</a><a class="button secondary" href="signup.html">Create account</a></div></div>
+    <form id="requestForm" class="request-form" hidden>
       <label>Service category<select id="category" required><option value="">Choose a category</option></select></label>
       <label>Your location<select id="location" required><option value="">Choose a launch location</option><option>Katsina State</option><option>Kaduna State</option><option>Abuja (FCT)</option><option>Another location (waitlist only)</option></select></label>
       <label>Describe the service you need<textarea id="details" rows="4" placeholder="Tell us what needs to be done..." required></textarea></label>
