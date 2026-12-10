@@ -12,63 +12,11 @@
 </head>
 <body>
 <header class="topbar">
-  <a class="brand" href="#" aria-label="MUHDORA home"><span class="brand-mark">M</span><span>MUHDORA<small>EVERY SERVICE. ONE PLACE.</small></span></a>
-  <nav><a href="#services">Services</a><a href="#how">How it works</a><a href="#providers">For providers</a></nav>
-  <a class="nav-cta" href="#request">Request a service</a>
+  <a class="brand" href="./" aria-label="MUHDORA home"><span class="brand-mark">M</span><span>MUHDORA<small>EVERY SERVICE. ONE PLACE.</small></span></a>
+  <nav><a href="#services">Explore services</a><a href="#how">How it works</a><a href="#providers">Become a provider</a></nav>
+  <div class="account-nav"><a href="login.html">Sign in</a><a class="nav-cta" href="signup.html">Create account</a></div>
 </header>
 <main>
-  <section class="section" id="account">
-  <div class="section-heading">
-    <span class="eyebrow">JOIN MUHDORA</span>
-    <h2>Your account. Your services.</h2>
-    <p>Create an account to request services or become a service provider.</p>
-  </div>
-
-  <div class="account-box">
-    <h3>Create your account</h3>
-
-    <form id="signupForm">
-      <label>Full name</label>
-      <input id="signupName" type="text" placeholder="Enter your full name" required>
-
-      <label>Email address</label>
-      <input id="signupEmail" type="email" placeholder="Enter your email" required>
-
-      <label>Phone number</label>
-      <input id="signupPhone" type="tel" placeholder="e.g. 08012345678" required>
-
-      <label>Account type</label>
-      <select id="signupType" required>
-        <option value="customer">Customer</option>
-        <option value="provider">Service provider</option>
-      </select>
-
-      <label>Password</label>
-      <input id="signupPassword" type="password" minlength="8" placeholder="At least 8 characters" required>
-
-      <label>Confirm password</label>
-      <input id="confirmPassword" type="password" minlength="8" placeholder="Repeat your password" required>
-
-      <button class="button primary" type="submit">Create account</button>
-      <p id="signupMessage" role="status"></p>
-    </form>
-  </div>
-
-  <div class="account-box">
-    <h3>Already have an account?</h3>
-
-    <form id="loginForm">
-      <label>Email or phone number</label>
-      <input id="loginIdentity" type="text" placeholder="Email or phone number" required>
-
-      <label>Password</label>
-      <input id="loginPassword" type="password" required>
-
-      <button class="button primary" type="submit">Log in</button>
-      <p id="loginMessage" role="status"></p>
-    </form>
-  </div>
-  </section>
   <section class="hero">
     <div class="hero-copy">
       <span class="eyebrow">YOUR EVERYDAY SERVICE MARKETPLACE</span>
@@ -91,14 +39,14 @@
   </section>
 
   <section class="request-section" id="request">
-    <div class="request-intro"><span class="eyebrow">GET STARTED</span><h2>Tell us what you need.</h2><p>Describe the job and your location. In this early preview, requests are not sent to providers yet.</p><div class="preview-label">EARLY PREVIEW — NO LIVE BOOKINGS OR PAYMENTS</div></div>
+    <div class="request-intro"><span class="eyebrow">GET STARTED</span><h2>Tell us what you need.</h2><p>Describe the job and your location. You can submit a request without creating an account.</p><div class="preview-label">NO ACCOUNT REQUIRED TO SEND A REQUEST</div></div>
     <form id="requestForm" class="request-form">
       <label>Service category<select id="category" required><option value="">Choose a category</option></select></label>
       <label>Your location<select id="location" required><option value="">Choose a launch location</option><option>Katsina State</option><option>Kaduna State</option><option>Abuja (FCT)</option><option>Another location (waitlist only)</option></select></label>
       <label>Describe the service you need<textarea id="details" rows="4" placeholder="Tell us what needs to be done..." required></textarea></label>
       <div class="form-row"><label>Preferred date<input id="date" type="date"></label><label>Contact name<input id="name" type="text" placeholder="Your name" required></label></div>
       <label>Phone number<input id="phone" type="tel" placeholder="e.g. 08012345678" required></label>
-      <button class="button primary full" type="submit">Preview my request</button>
+      <button class="button primary full" type="submit">Submit service request</button>
       <p class="form-message" id="formMessage" role="status"></p>
     </form>
   </section>
@@ -111,7 +59,7 @@
 
   <section class="provider-band" id="providers"><div><span class="eyebrow">FOR SERVICE PROFESSIONALS</span><h2>Grow your business with MUHDORA.</h2><p>We're preparing a marketplace where skilled providers and companies can showcase their services and connect with customers.</p></div><a class="button light" href="mailto:hello@muhdora.com?subject=Provider%20interest">Register your interest</a></section>
 </main>
-<footer><a class="brand footer-brand" href="#"><span class="brand-mark">M</span><span>MUHDORA<small>EVERY SERVICE. ONE PLACE.</small></span></a><p>© <span id="year"></span> MUHDORA. A service marketplace in development.</p><small>Provider verification, live bookings and payments will be introduced in later stages.</small></footer>
+<footer><a class="brand footer-brand" href="./"><span class="brand-mark">M</span><span>MUHDORA<small>EVERY SERVICE. ONE PLACE.</small></span></a><p>© <span id="year"></span> MUHDORA. A service marketplace in development.</p><small>Provider verification, live bookings and payments will be introduced in later stages.</small></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="supabase.js"></script>
