@@ -17,6 +17,58 @@
   <a class="nav-cta" href="#request">Request a service</a>
 </header>
 <main>
+  <section class="section" id="account">
+  <div class="section-heading">
+    <span class="eyebrow">JOIN MUHDORA</span>
+    <h2>Your account. Your services.</h2>
+    <p>Create an account to request services or become a service provider.</p>
+  </div>
+
+  <div class="account-box">
+    <h3>Create your account</h3>
+
+    <form id="signupForm">
+      <label>Full name</label>
+      <input id="signupName" type="text" placeholder="Enter your full name" required>
+
+      <label>Email address</label>
+      <input id="signupEmail" type="email" placeholder="Enter your email" required>
+
+      <label>Phone number</label>
+      <input id="signupPhone" type="tel" placeholder="e.g. 08012345678" required>
+
+      <label>Account type</label>
+      <select id="signupType" required>
+        <option value="customer">Customer</option>
+        <option value="provider">Service provider</option>
+      </select>
+
+      <label>Password</label>
+      <input id="signupPassword" type="password" minlength="8" placeholder="At least 8 characters" required>
+
+      <label>Confirm password</label>
+      <input id="confirmPassword" type="password" minlength="8" placeholder="Repeat your password" required>
+
+      <button class="button primary" type="submit">Create account</button>
+      <p id="signupMessage" role="status"></p>
+    </form>
+  </div>
+
+  <div class="account-box">
+    <h3>Already have an account?</h3>
+
+    <form id="loginForm">
+      <label>Email or phone number</label>
+      <input id="loginIdentity" type="text" placeholder="Email or phone number" required>
+
+      <label>Password</label>
+      <input id="loginPassword" type="password" required>
+
+      <button class="button primary" type="submit">Log in</button>
+      <p id="loginMessage" role="status"></p>
+    </form>
+  </div>
+  </section>
   <section class="hero">
     <div class="hero-copy">
       <span class="eyebrow">YOUR EVERYDAY SERVICE MARKETPLACE</span>
