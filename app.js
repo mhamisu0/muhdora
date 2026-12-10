@@ -41,6 +41,8 @@ const memberActions = get("memberActions");
 const signInLink = get("signInLink");
 const signUpLink = get("signUpLink");
 const signOutLink = get("signOutLink");
+const memberContent = get("memberContent");
+const memberFooter = get("memberFooter");
 
 function renderServices(isMember) {
   if (!grid) return;
@@ -66,6 +68,8 @@ function renderServices(isMember) {
 }
 
 function applyAccess(isMember) {
+  if (memberContent) memberContent.hidden = !isMember;
+  if (memberFooter) memberFooter.hidden = !isMember;
   renderServices(isMember);
   if (mainNav) mainNav.hidden = !isMember;
   if (howSection) howSection.hidden = !isMember;
