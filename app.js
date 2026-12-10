@@ -106,9 +106,6 @@ if (get("year")) {
 }
 
 // ACCOUNT-GATED SERVICE REQUEST PREVIEW
-const requestForm = get("requestForm");
-const requestAccessMessage = get("requestAccessMessage");
-
 async function updateRequestAccess() {
   if (!requestForm) return;
   const client = window.muhdoraSupabase;
