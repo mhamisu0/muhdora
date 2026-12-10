@@ -27,35 +27,79 @@ function showMessage(id, text) {
   if (element) element.textContent = text;
 }
 
-// Display service categories
+// Render a limited preview for guests and the full marketplace for signed-in members.
 const grid = get("serviceGrid");
 const categorySelect = get("category");
+const requestForm = get("requestForm");
+const requestAccessMessage = get("requestAccessMessage");
+const mainNav = get("mainNav");
+const howSection = get("how");
+const providersSection = get("providers");
+const guestActions = get("guestActions");
+const memberActions = get("memberActions");
+const signInLink = get("signInLink");
+const signUpLink = get("signUpLink");
+const signOutLink = get("signOutLink");
 
-if (grid && categorySelect) {
+function renderServices(isMember) {
+  if (!grid) return;
   grid.innerHTML = "";
-  categorySelect.innerHTML = '<option value="">Choose a category</option>';
-
-  services.forEach(([icon, name, description]) => {
+  if (categorySelect) categorySelect.innerHTML = '<option value="">Choose a category</option>';
+  const visibleServices = isMember ? services : services.slice(0, 4);
+  visibleServices.forEach(([icon, name, description]) => {
     const card = document.createElement("article");
     card.className = "service-card";
-    card.innerHTML =
-      `<div class="service-icon">${icon}</div>
-       <h3>${name}</h3>
-       <p>${description}</p>`;
-
-    card.addEventListener("click", () => {
-      categorySelect.value = name;
+    card.innerHTML = `<div class="service-icon">${icon}</div><h3>${name}</h3><p>${description}</p>`;
+    if (isMember) card.addEventListener("click", () => {
+      if (categorySelect) categorySelect.value = name;
       get("request")?.scrollIntoView({ behavior: "smooth" });
     });
-
     grid.appendChild(card);
-
-    const option = document.createElement("option");
-    option.value = name;
-    option.textContent = name;
-    categorySelect.appendChild(option);
+    if (categorySelect && isMember) {
+      const option = document.createElement("option");
+      option.value = name;
+      option.textContent = name;
+      categorySelect.appendChild(option);
+    }
   });
 }
+
+function applyAccess(isMember) {
+  renderServices(isMember);
+  if (mainNav) mainNav.hidden = !isMember;
+  if (howSection) howSection.hidden = !isMember;
+  if (providersSection) providersSection.hidden = !isMember;
+  if (requestForm) requestForm.hidden = !isMember;
+  if (requestAccessMessage) requestAccessMessage.hidden = isMember;
+  if (guestActions) guestActions.hidden = isMember;
+  if (memberActions) memberActions.hidden = !isMember;
+  if (signInLink) signInLink.hidden = isMember;
+  if (signUpLink) signUpLink.hidden = isMember;
+  if (signOutLink) signOutLink.hidden = !isMember;
+}
+
+async function checkMemberAccess() {
+  let session = null;
+  try {
+    if (window.muhdoraSupabase) {
+      const { data, error } = await window.muhdoraSupabase.auth.getSession();
+      if (!error) session = data.session;
+    }
+  } catch (error) {
+    console.error("Session check failed:", error);
+  }
+  applyAccess(!!session);
+}
+
+checkMemberAccess();
+window.muhdoraSupabase?.auth.onAuthStateChange((_event, session) => applyAccess(!!session));
+
+if (signOutLink) signOutLink.addEventListener("click", async event => {
+  event.preventDefault();
+  await window.muhdoraSupabase?.auth.signOut();
+  applyAccess(false);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
 
 if (get("year")) {
   get("year").textContent = new Date().getFullYear();
