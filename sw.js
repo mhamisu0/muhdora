@@ -1,4 +1,4 @@
-const CACHE_NAME = "muhdora-v1";
+ const CACHE_NAME = "muhdora-v2";
 
 const FILES_TO_CACHE = [
   "./",
