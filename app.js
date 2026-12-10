@@ -113,7 +113,7 @@ if (get("year")) {
   get("year").textContent = new Date().getFullYear();
 }
 
-// ACCOUNT-GATED SERVICE REQUEST PREVIEW
+// ACCOUNT-GATED SERVICE REQUEST SUBMISSION
 async function updateRequestAccess() {
   if (!requestForm) return;
   const client = window.muhdoraSupabase;
@@ -136,27 +136,76 @@ if (requestForm) {
     requestForm.hidden = !session;
     if (requestAccessMessage) requestAccessMessage.hidden = !!session;
   });
+
   requestForm.addEventListener("submit", async event => {
     event.preventDefault();
     const client = window.muhdoraSupabase;
+    const submitButton = requestForm.querySelector('button[type="submit"]');
+    const messageElement = get("formMessage");
+    const showFormMessage = text => showMessage("formMessage", text);
+
     if (!client) {
-      showMessage("formMessage", "Account verification is unavailable. Please sign in again.");
-      requestForm.hidden = true;
-      if (requestAccessMessage) requestAccessMessage.hidden = false;
+      showFormMessage("The secure connection is unavailable. Please refresh and sign in again.");
       return;
     }
-    const { data, error } = await client.auth.getSession();
-    if (error || !data.session) {
-      showMessage("formMessage", "Please sign in or create an account before requesting a service.");
-      requestForm.hidden = true;
-      if (requestAccessMessage) requestAccessMessage.hidden = false;
-      return;
+
+    if (!requestForm.reportValidity()) return;
+
+    if (submitButton) submitButton.disabled = true;
+    showFormMessage("Checking your account and submitting your request...");
+
+    try {
+      const { data: sessionData, error: sessionError } = await client.auth.getSession();
+      const session = sessionData?.session;
+      if (sessionError || !session?.user?.id) {
+        showFormMessage("Your session has expired. Please sign in again before submitting.");
+        requestForm.hidden = true;
+        if (requestAccessMessage) requestAccessMessage.hidden = false;
+        return;
+      }
+
+      const request = {
+        user_id: session.user.id,
+        category: get("category").value,
+        location: get("location").value,
+        details: get("details").value.trim(),
+        preferred_date: get("date").value || null,
+        contact_name: get("name").value.trim(),
+        phone: get("phone").value.trim(),
+        status: "pending"
+      };
+
+      if (request.details.length < 10) {
+        showFormMessage("Please describe the work in at least 10 characters.");
+        return;
+      }
+
+      const { data, error } = await client
+        .from("service_requests")
+        .insert(request)
+        .select("id")
+        .single();
+
+      if (error) {
+        console.error("Service request submission failed:", error);
+        showFormMessage(
+          error.code === "42P01"
+            ? "The request database is not set up yet. Please contact MUHDORA support."
+            : error.code === "42501"
+              ? "Your account does not have permission to submit this request. Please contact support."
+              : "We could not submit your request. Please check your details and try again."
+        );
+        return;
+      }
+
+      requestForm.reset();
+      showFormMessage("Your request has been submitted successfully. Reference: " + data.id + ". MUHDORA will contact you about the next steps.");
+    } catch (error) {
+      console.error("Unexpected service request error:", error);
+      showFormMessage("Something went wrong while submitting. Please check your internet connection and try again.");
+    } finally {
+      if (submitButton) submitButton.disabled = false;
     }
-    const location = get("location")?.value || "";
-    const message = location.startsWith("Another")
-      ? "Thank you. Your interest is noted in this preview. Live waitlist submission will be added later."
-      : "Your request preview is ready. This demo does not send it to a provider or store personal details. Live requests will be enabled after the platform backend is connected.";
-    showMessage("formMessage", message);
   });
 }
 
