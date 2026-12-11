@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1f33">
+<link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css">
+<title>Admin Dashboard | MUHDORA</title>
+</head>
+<body class="admin-page">
+<header class="topbar"><a class="brand" href="./"><span class="brand-mark">M</span><span>MUHDORA<small>ADMINISTRATION</small></span></a><div class="account-nav"><a href="./">Marketplace</a><a href="#" id="adminSignOut">Sign out</a></div></header>
+<main class="admin-wrap">
+<section class="admin-heading"><div><span class="eyebrow">FOUNDER CONTROL</span><h1>Admin dashboard</h1><p>Review customer requests and manage their progress.</p></div><button class="button secondary" id="refreshRequests" type="button">Refresh requests</button></section>
+<p id="adminMessage" class="admin-message" role="status">Checking administrator access…</p>
+<section id="adminPanel" hidden>
+<div class="admin-stats">
+<article><span>Total requests</span><strong id="totalRequests">0</strong></article>
+<article><span>Pending</span><strong id="pendingRequests">0</strong></article>
+<article><span>In progress</span><strong id="progressRequests">0</strong></article>
+<article><span>Completed</span><strong id="completedRequests">0</strong></article>
+</div>
+<div class="admin-list-head"><div><h2>Service requests</h2><p>Newest requests appear first.</p></div><label>Filter<select id="statusFilter"><option value="all">All statuses</option><option value="pending">Pending</option><option value="in_progress">In progress</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select></label></div>
+<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Request</th><th>Customer</th><th>Service & location</th><th>Date submitted</th><th>Status</th><th>Update</th></tr></thead><tbody id="requestRows"><tr><td colspan="6">Loading requests…</td></tr></tbody></table></div>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script src="supabase.js"></script><script src="admin.js"></script>
+</body></html>
