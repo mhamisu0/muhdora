@@ -1,0 +1,80 @@
+const client = window.muhdoraSupabase;
+const el = id => document.getElementById(id);
+let currentUser = null;
+let providerProfile = null;
+let jobs = [];
+const statusLabels = {pending:"Awaiting response",accepted:"Accepted",in_progress:"In progress",completed:"Completed",cancelled:"Cancelled",declined:"Declined"};
+const safeText = value => value == null || value === "" ? "—" : String(value);
+
+async function loadProvider() {
+  const {data:{session},error:sessionError}=await client.auth.getSession();
+  if(sessionError || !session){location.replace("login.html");return;}
+  currentUser=session.user;
+  const {data:profile,error}=await client.from("provider_profiles").select("*").eq("user_id",currentUser.id).maybeSingle();
+  if(error){el("providerMessage").textContent="Could not load provider profile: "+error.message;return;}
+  providerProfile=profile;
+  el("providerApplication").hidden=true;el("providerPending").hidden=true;el("providerJobs").hidden=true;
+  if(!profile){el("providerApplication").hidden=false;el("providerMessage").textContent="You are signed in. Complete the provider application to get started.";return;}
+  if(profile.status!=="approved"){
+    el("providerPending").hidden=false;
+    el("providerStatusTitle").textContent=profile.status==="rejected"?"Application not approved":profile.status==="suspended"?"Provider account suspended":"Application under review";
+    el("providerStatusText").textContent=profile.status==="rejected"?(profile.admin_notes||"Your application was not approved. Please contact MUHDORA for more information."):profile.status==="suspended"?(profile.admin_notes||"Your provider access is currently suspended."): "Your application has been received. MUHDORA will review your details before you can receive jobs.";
+    el("providerMessage").textContent="Provider application status: "+profile.status+".";
+    return;
+  }
+  el("providerJobs").hidden=false;
+  await loadJobs();
+}
+
+async function submitProviderApplication(event){
+  event.preventDefault();
+  const button=el("providerForm").querySelector('button[type="submit"]');
+  const categories=Array.from(el("providerServices").selectedOptions).map(o=>o.value);
+  if(!categories.length){el("providerFormMessage").textContent="Choose at least one service.";return;}
+  button.disabled=true;el("providerFormMessage").textContent="Submitting your application...";
+  const record={user_id:currentUser.id,full_name:el("providerName").value.trim(),phone:el("providerPhone").value.trim(),business_name:el("providerBusiness").value.trim()||null,service_categories:categories,bio:el("providerBio").value.trim(),state:el("providerState").value,city:el("providerCity").value.trim(),years_experience:Number(el("providerExperience").value),portfolio_url:el("providerPortfolio").value.trim()||null,status:"pending"};
+  const {error}=await client.from("provider_profiles").insert(record);
+  button.disabled=false;
+  if(error){el("providerFormMessage").textContent="Application could not be submitted: "+error.message;return;}
+  el("providerForm").reset();await loadProvider();
+}
+
+async function loadJobs(){
+  const {data,error}=await client.from("service_requests").select("id,category,location,details,preferred_date,contact_name,phone,status,created_at").eq("provider_id",currentUser.id).order("created_at",{ascending:false});
+  if(error){el("providerMessage").textContent="Could not load assigned jobs: "+error.message;return;}
+  jobs=data||[];
+  el("providerJobTotal").textContent=jobs.length;
+  el("providerJobPending").textContent=jobs.filter(j=>j.status==="pending").length;
+  el("providerJobProgress").textContent=jobs.filter(j=>j.status==="in_progress").length;
+  el("providerJobCompleted").textContent=jobs.filter(j=>j.status==="completed").length;
+  renderJobs();el("providerMessage").textContent="Approved provider account. "+jobs.length+" assigned job(s) loaded.";
+}
+
+function renderJobs(){
+  const list=el("providerJobList");list.replaceChildren();
+  if(!jobs.length){const p=document.createElement("p");p.className="provider-empty";p.textContent="No jobs have been assigned to you yet. Check back later.";list.append(p);return;}
+  jobs.forEach(job=>{
+    const card=document.createElement("article");card.className="provider-job-card";
+    const heading=document.createElement("div");heading.className="provider-job-heading";
+    const title=document.createElement("h3");title.textContent=job.category||"Service request";
+    const badge=document.createElement("span");badge.className="status-pill status-"+job.status;badge.textContent=statusLabels[job.status]||job.status;
+    heading.append(title,badge);card.append(heading);
+    const detail=document.createElement("p");detail.textContent=job.details;card.append(detail);
+    const meta=document.createElement("div");meta.className="provider-job-meta";meta.textContent="Location: "+safeText(job.location)+" · Preferred date: "+safeText(job.preferred_date)+" · Customer: "+safeText(job.contact_name)+" · Phone: "+safeText(job.phone);card.append(meta);
+    const actions=document.createElement("div");actions.className="provider-job-actions";
+    const choices=job.status==="pending"?[["accepted","Accept job"],["declined","Decline job"]]:job.status==="accepted"?[["in_progress","Start job"],["declined","Decline job"]]:job.status==="in_progress"?[["completed","Mark completed"]]:[];
+    choices.forEach(([status,label])=>{const button=document.createElement("button");button.type="button";button.className="button "+(status==="declined"?"secondary":"primary");button.textContent=label;button.addEventListener("click",()=>updateJob(job.id,status,button));actions.append(button);});
+    if(actions.childElementCount)card.append(actions);list.append(card);
+  });
+}
+async function updateJob(id,status,button){
+  button.disabled=true;
+  const {error}=await client.from("service_requests").update({status}).eq("id",id).eq("provider_id",currentUser.id);
+  if(error){button.disabled=false;el("providerMessage").textContent="Could not update job: "+error.message;return;}
+  el("providerMessage").textContent="Job updated.";
+  await loadJobs();
+}
+el("providerForm").addEventListener("submit",submitProviderApplication);
+el("providerRefresh").addEventListener("click",loadProvider);
+el("providerSignOut").addEventListener("click",async event=>{event.preventDefault();await client.auth.signOut();location.replace("login.html");});
+if(client)loadProvider();else el("providerMessage").textContent="Secure connection unavailable. Please try again later.";
