@@ -35,8 +35,17 @@ if(login) login.addEventListener("submit",async e=>{
   try {
     const {data,error}=await client.auth.signInWithPassword({email:el("loginIdentity").value.trim(),password:el("loginPassword").value});
     if(error) return message("loginMessage","Sign in failed: "+error.message);
-    message("loginMessage","Signed in successfully. Opening the MUHDORA marketplace...");
-    window.location.replace("./");
+    message("loginMessage","Signed in successfully. Checking your account access...");
+    const {data: adminRecord, error: adminCheckError} = await client
+      .from("admin_users")
+      .select("user_id")
+      .eq("user_id", data.user.id)
+      .maybeSingle();
+    if (!adminCheckError && adminRecord) {
+      window.location.replace("admin.html");
+    } else {
+      window.location.replace("./");
+    }
   } catch(err) { message("loginMessage","Unable to sign in. Please try again."); }
   finally { button.disabled=false; }
 });
