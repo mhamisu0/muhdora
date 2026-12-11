@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1f33"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css"><title>Provider Dashboard | MUHDORA</title></head>
+<body class="admin-page">
+<header class="topbar"><a class="brand" href="./"><span class="brand-mark">M</span><span>MUHDORA<small>SERVICE PROVIDER PORTAL</small></span></a><div class="account-nav"><a href="./">Marketplace</a><a href="#" id="providerSignOut">Sign out</a></div></header>
+<main class="admin-wrap">
+<section class="admin-heading"><div><span class="eyebrow">FOR SERVICE PROFESSIONALS</span><h1>Provider dashboard</h1><p>Apply to join MUHDORA or manage jobs assigned to you.</p></div><button class="button secondary" id="providerRefresh" type="button">Refresh</button></section>
+<p id="providerMessage" class="admin-message" role="status">Checking your account…</p>
+<section id="providerApplication" class="provider-application" hidden>
+<div class="provider-form-card"><span class="eyebrow">JOIN THE MARKETPLACE</span><h2>Provider application</h2><p>Complete your details. Your profile will be reviewed before you can receive customer jobs.</p>
+<form id="providerForm" class="request-form">
+<label>Full name<input id="providerName" required maxlength="100"></label>
+<label>Phone number<input id="providerPhone" type="tel" required maxlength="30"></label>
+<label>Business or trading name (optional)<input id="providerBusiness" maxlength="120"></label>
+<label>Services you provide<select id="providerServices" multiple required size="7"><option>Plumbing</option><option>Electrical work</option><option>Mechanic</option><option>Solar installation</option><option>Construction and renovation</option><option>Cleaning and laundry</option><option>Cooking and catering</option><option>Security and CCTV</option><option>Moving and heavy carrying</option><option>Other home and business services</option></select><small>On a phone, select the services you offer.</small></label>
+<div class="form-row"><label>State<select id="providerState" required><option value="">Choose state</option><option>Katsina</option><option>Kaduna</option><option>Federal Capital Territory</option></select></label><label>City / LGA<input id="providerCity" required maxlength="100"></label></div>
+<label>Years of experience<input id="providerExperience" type="number" min="0" max="80" value="0" required></label>
+<label>About your experience and services<textarea id="providerBio" rows="4" maxlength="1200" required placeholder="Describe your skills, experience and the work you can handle."></textarea></label>
+<label>Portfolio or business website (optional)<input id="providerPortfolio" type="url" placeholder="https://"></label>
+<button class="button primary full" type="submit">Submit provider application</button><p id="providerFormMessage" class="form-message" role="status"></p>
+</form></div></section>
+<section id="providerPending" hidden class="provider-status-card"><span class="eyebrow">APPLICATION STATUS</span><h2 id="providerStatusTitle">Under review</h2><p id="providerStatusText">Your application is being reviewed by MUHDORA.</p></section>
+<section id="providerJobs" hidden>
+<div class="admin-stats"><article><span>Assigned jobs</span><strong id="providerJobTotal">0</strong></article><article><span>Awaiting response</span><strong id="providerJobPending">0</strong></article><article><span>In progress</span><strong id="providerJobProgress">0</strong></article><article><span>Completed</span><strong id="providerJobCompleted">0</strong></article></div>
+<div class="admin-list-head"><div><h2>My assigned jobs</h2><p>Only requests assigned to your approved provider account appear here.</p></div></div>
+<div id="providerJobList" class="provider-job-list"></div>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script src="supabase.js"></script><script src="provider.js"></script>
+</body></html>
