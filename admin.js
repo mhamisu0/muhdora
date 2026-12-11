@@ -2,6 +2,7 @@ const client = window.muhdoraSupabase;
 const el = id => document.getElementById(id);
 const message = text => { el("adminMessage").textContent = text; };
 let requests = [];
+let providers = [];
 
 const statusNames = {pending:"Pending",in_progress:"In progress",completed:"Completed",cancelled:"Cancelled"};
 const dateText = value => value ? new Date(value).toLocaleString() : "—";
@@ -20,7 +21,7 @@ function renderRequests() {
   const shown = requests.filter(r=>filter==="all" || r.status===filter);
   if (!shown.length) {
     const tr=document.createElement("tr"), td=document.createElement("td");
-    td.colSpan=6; td.textContent="No requests match this filter."; tr.append(td); rows.append(tr); return;
+    td.colSpan=7; td.textContent="No requests match this filter."; tr.append(td); rows.append(tr); return;
   }
   shown.forEach(r=>{
     const tr=document.createElement("tr");
@@ -29,6 +30,13 @@ function renderRequests() {
     add([r.contact_name,r.phone].filter(Boolean).join(" · "));
     add([r.category,r.location,r.details].filter(Boolean).join(" — "));
     add(dateText(r.created_at));
+    const assignTd=document.createElement("td");
+    const assign=document.createElement("select");assign.setAttribute("aria-label","Assign provider for request "+r.id);
+    const none=document.createElement("option");none.value="";none.textContent="Unassigned";assign.append(none);
+    providers.filter(p=>p.status==="approved").forEach(p=>{const option=document.createElement("option");option.value=p.user_id;option.textContent=p.full_name+(p.business_name?" · "+p.business_name:"");option.selected=p.user_id===r.provider_id;assign.append(option);});
+    assign.value=r.provider_id||"";
+    assign.addEventListener("change",()=>assignProvider(r.id,assign.value,assign));
+    assignTd.append(assign);tr.append(assignTd);
     const statusTd=document.createElement("td");
     const badge=document.createElement("span");badge.className="status-pill status-"+r.status;badge.textContent=statusNames[r.status]||r.status;statusTd.append(badge);tr.append(statusTd);
     const actionTd=document.createElement("td");
@@ -42,7 +50,42 @@ function renderRequests() {
 async function loadRequests() {
   const {data,error}=await client.from("service_requests").select("*").order("created_at",{ascending:false});
   if(error){console.error(error);message("Could not load requests: "+error.message);return;}
-  requests=data||[]; updateStats(); renderRequests(); message("Administrator access confirmed. "+requests.length+" request(s) loaded.");
+  requests=data||[];
+  const {data:providerData,error:providerError}=await client.from("provider_profiles").select("*").order("created_at",{ascending:false});
+  if(providerError){console.error(providerError);message("Requests loaded, but provider applications could not be loaded: "+providerError.message);return;}
+  providers=providerData||[];renderProviders();updateStats();renderRequests();el("providerAdminSection").hidden=false;message("Administrator access confirmed. "+requests.length+" request(s) and "+providers.length+" provider application(s) loaded.");
+}
+
+async function assignProvider(id,providerId,control){
+  control.disabled=true;
+  const {error}=await client.from("service_requests").update({provider_id:providerId||null}).eq("id",id);
+  control.disabled=false;
+  if(error){message("Provider assignment failed: "+error.message);return;}
+  const item=requests.find(r=>r.id===id);if(item)item.provider_id=providerId||null;
+  message(providerId?"Job assigned to provider.":"Provider assignment removed.");
+}
+
+function renderProviders(){
+  const rows=el("providerRows");rows.replaceChildren();
+  if(!providers.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=6;td.textContent="No provider applications yet.";tr.append(td);rows.append(tr);return;}
+  providers.forEach(p=>{
+    const tr=document.createElement("tr");
+    const add=value=>{const td=document.createElement("td");td.textContent=value||"—";tr.append(td);};
+    add([p.full_name,p.phone].filter(Boolean).join(" · "));add(p.business_name);add((p.service_categories||[]).join(", "));add([p.city,p.state].filter(Boolean).join(", "));add(String(p.years_experience||0)+" years");
+    const td=document.createElement("td");
+    const status=document.createElement("strong");status.textContent=p.status.toUpperCase();td.append(status);
+    if(p.status==="pending"){
+      [["approved","Approve"],["rejected","Reject"]].forEach(([value,label])=>{const b=document.createElement("button");b.type="button";b.className="button "+(value==="approved"?"primary":"secondary");b.textContent=label;b.style.margin="5px";b.addEventListener("click",()=>reviewProvider(p.user_id,value,b));td.append(b);});
+    }
+    tr.append(td);rows.append(tr);
+  });
+}
+
+async function reviewProvider(userId,status,button){
+  button.disabled=true;
+  const {error}=await client.from("provider_profiles").update({status}).eq("user_id",userId);
+  if(error){button.disabled=false;message("Provider review failed: "+error.message);return;}
+  message("Provider application "+status+".");await loadRequests();
 }
 
 async function changeStatus(id,status,control) {
