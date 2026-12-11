@@ -35,3 +35,23 @@
 /* MUHDORA admin dashboard */
 .admin-page{min-height:100vh;background:#f5f8f9}.admin-wrap{width:min(1200px,calc(100% - 36px));margin:42px auto 80px}.admin-heading{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:26px}.admin-heading h1{font-size:clamp(32px,5vw,48px);margin:10px 0}.admin-heading p,.admin-list-head p{color:var(--muted);margin:0}.admin-message{padding:13px 16px;border-radius:9px;background:#eaf4f2;color:#11665f;font-size:13px}.admin-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:22px 0 36px}.admin-stats article{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px}.admin-stats span,.admin-stats strong{display:block}.admin-stats span{font-size:12px;color:var(--muted)}.admin-stats strong{font:800 30px Manrope;color:var(--navy);margin-top:8px}.admin-list-head{display:flex;align-items:end;justify-content:space-between;gap:18px;margin-bottom:16px}.admin-list-head h2{margin:0 0 6px;font:800 24px Manrope;color:var(--navy)}.admin-list-head label{display:grid;gap:6px;font-size:12px;font-weight:700}.admin-list-head select,.admin-table select{padding:10px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--ink)}.admin-table-wrap{overflow:auto;background:#fff;border:1px solid var(--line);border-radius:12px}.admin-table{width:100%;border-collapse:collapse;min-width:850px;text-align:left}.admin-table th,.admin-table td{padding:14px;border-bottom:1px solid var(--line);font-size:12px;vertical-align:top;max-width:280px;overflow-wrap:anywhere}.admin-table th{background:#f8fafb;color:#536477;font-size:10px;letter-spacing:.07em;text-transform:uppercase}.status-pill{display:inline-block;border-radius:30px;padding:6px 9px;background:#fff2d9;color:#805b19;font-size:10px;font-weight:800;white-space:nowrap}.status-in_progress{background:#e5f0ff;color:#24558c}.status-completed{background:#e5f6ed;color:#17653c}.status-cancelled{background:#fce9e9;color:#9a3030}
 @media(max-width:700px){.admin-wrap{margin-top:25px}.admin-heading,.admin-list-head{align-items:stretch;flex-direction:column}.admin-heading .button{width:100%}.admin-stats{grid-template-columns:repeat(2,1fr)}.admin-stats article{padding:15px}.admin-stats strong{font-size:25px}}
+
+
+/* MUHDORA provider portal */
+.provider-application{max-width:760px;margin:24px auto}
+.provider-form-card,.provider-status-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:28px}
+.provider-form-card h2,.provider-status-card h2{font:800 26px Manrope;color:var(--navy);margin:10px 0}
+.provider-form-card>p,.provider-status-card>p{font-size:13px;line-height:1.6;color:var(--muted)}
+.provider-form-card .request-form{padding:0;border:0;box-shadow:none;margin-top:22px}
+.provider-form-card select[multiple]{min-height:150px}
+.provider-form-card small{font-size:11px;color:var(--muted);font-weight:400}
+.provider-status-card{max-width:760px;margin:24px auto}
+.provider-job-list{display:grid;gap:14px}
+.provider-job-card,.provider-empty{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px}
+.provider-job-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.provider-job-heading h3{font-size:17px;margin:0}
+.provider-job-card>p{font-size:13px;line-height:1.6;color:var(--ink)}
+.provider-job-meta{font-size:12px;line-height:1.7;color:var(--muted);overflow-wrap:anywhere}
+.provider-job-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.provider-job-actions .button{min-height:44px}
+@media(max-width:600px){.provider-form-card,.provider-status-card{padding:20px}.provider-job-heading{align-items:flex-start;flex-direction:column}.provider-job-actions .button{flex:1}}
