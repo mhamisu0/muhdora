@@ -1,9 +1,15 @@
 const client = window.muhdoraSupabase;
 
-// Keep already-authenticated users out of the sign-in and registration pages.
+// Route an existing administrator session to the private dashboard.
 if (client) {
-  client.auth.getSession().then(({ data, error }) => {
-    if (!error && data.session) window.location.replace("./");
+  client.auth.getSession().then(async ({ data, error }) => {
+    if (error || !data.session) return;
+    const { data: adminRecord, error: adminCheckError } = await client
+      .from("admin_users")
+      .select("user_id")
+      .eq("user_id", data.session.user.id)
+      .maybeSingle();
+    window.location.replace(!adminCheckError && adminRecord ? "admin.html" : "./");
   }).catch(error => console.error("Could not check existing session:", error));
 }
 const el = id => document.getElementById(id);
