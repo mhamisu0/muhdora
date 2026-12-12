@@ -4,7 +4,7 @@ const message = text => { el("adminMessage").textContent = text; };
 let requests = [];
 let providers = [];
 
-const statusNames = {pending:"Pending",in_progress:"In progress",completed:"Completed",cancelled:"Cancelled"};
+const statusNames = {pending:"Pending",accepted:"Accepted",in_progress:"In progress",completed:"Completed",cancelled:"Cancelled",declined:"Declined"};
 const dateText = value => value ? new Date(value).toLocaleString() : "—";
 
 function updateStats() {
@@ -30,6 +30,8 @@ function renderRequests() {
     add([r.contact_name,r.phone].filter(Boolean).join(" · "));
     add([r.category,r.location,r.details].filter(Boolean).join(" — "));
     add(dateText(r.created_at));
+    const statusTd=document.createElement("td");
+    const badge=document.createElement("span");badge.className="status-pill status-"+r.status;badge.textContent=statusNames[r.status]||r.status;statusTd.append(badge);tr.append(statusTd);
     const assignTd=document.createElement("td");
     const assign=document.createElement("select");assign.setAttribute("aria-label","Assign provider for request "+r.id);
     const none=document.createElement("option");none.value="";none.textContent="Unassigned";assign.append(none);
@@ -37,8 +39,6 @@ function renderRequests() {
     assign.value=r.provider_id||"";
     assign.addEventListener("change",()=>assignProvider(r.id,assign.value,assign));
     assignTd.append(assign);tr.append(assignTd);
-    const statusTd=document.createElement("td");
-    const badge=document.createElement("span");badge.className="status-pill status-"+r.status;badge.textContent=statusNames[r.status]||r.status;statusTd.append(badge);tr.append(statusTd);
     const actionTd=document.createElement("td");
     const select=document.createElement("select");select.setAttribute("aria-label","Update status for request "+r.id);
     Object.entries(statusNames).forEach(([value,label])=>{const option=document.createElement("option");option.value=value;option.textContent=label;option.selected=value===r.status;select.append(option);});
