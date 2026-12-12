@@ -43,6 +43,8 @@ const signUpLink = get("signUpLink");
 const signOutLink = get("signOutLink");
 const memberContent = get("memberContent");
 const memberFooter = get("memberFooter");
+const customerDashboard = get("customerDashboard");
+const customerRequestList = get("customerRequestList");
 const guestLanding = get("guestLanding");
 
 function renderServices(isMember) {
@@ -72,6 +74,8 @@ function applyAccess(isMember) {
   if (guestLanding) guestLanding.hidden = isMember;
   if (memberContent) memberContent.hidden = !isMember;
   if (memberFooter) memberFooter.hidden = !isMember;
+  if (customerDashboard) customerDashboard.hidden = !isMember;
+  if (isMember) loadCustomerRequests();
   renderServices(isMember);
   if (mainNav) mainNav.hidden = !isMember;
   if (howSection) howSection.hidden = !isMember;
@@ -101,6 +105,37 @@ async function checkMemberAccess() {
 
 checkMemberAccess();
 window.muhdoraSupabase?.auth.onAuthStateChange((_event, session) => applyAccess(!!session));
+
+async function loadCustomerRequests() {
+  const client = window.muhdoraSupabase;
+  if (!client || !customerRequestList) return;
+  showMessage("customerDashboardMessage", "Loading your service requests...");
+  customerRequestList.replaceChildren();
+  const { data: sessionData, error: sessionError } = await client.auth.getSession();
+  const user = sessionData?.session?.user;
+  if (sessionError || !user) { showMessage("customerDashboardMessage", "Please sign in to view your requests."); return; }
+  const { data, error } = await client.from("service_requests").select("id,category,location,details,preferred_date,status,provider_id,created_at").eq("user_id", user.id).order("created_at", { ascending: false });
+  if (error) { console.error("Customer request loading failed:", error); showMessage("customerDashboardMessage", "We could not load your requests. Please refresh and try again."); return; }
+  const requests = data || [];
+  showMessage("customerDashboardMessage", requests.length ? requests.length + " request(s) found in your account." : "You have not submitted any service requests yet.");
+  if (!requests.length) return;
+  const labels = { pending: "Awaiting provider assignment", accepted: "Accepted by provider", in_progress: "Work in progress", completed: "Provider marked completed", cancelled: "Cancelled", declined: "Provider declined" };
+  requests.forEach(request => {
+    const card = document.createElement("article"); card.className = "customer-request-card";
+    const head = document.createElement("div"); head.className = "customer-request-head";
+    const title = document.createElement("h3"); title.textContent = request.category;
+    const status = document.createElement("span"); status.className = "status-pill status-" + request.status; status.textContent = (request.status || "pending").replaceAll("_", " ");
+    head.append(title, status); card.append(head);
+    const details = document.createElement("p"); details.textContent = request.details; card.append(details);
+    const meta = document.createElement("p"); meta.className = "customer-request-meta"; meta.textContent = "Location: " + request.location + " · Preferred date: " + (request.preferred_date || "Not specified"); card.append(meta);
+    const ref = document.createElement("p"); ref.className = "customer-request-ref"; ref.textContent = "Reference: " + request.id; card.append(ref);
+    const progress = document.createElement("p"); progress.className = "customer-request-progress"; progress.textContent = labels[request.status] || "Status update"; card.append(progress);
+    const provider = document.createElement("p"); provider.className = "customer-request-meta"; provider.textContent = request.provider_id ? "A service provider has been assigned to your request." : "A service provider has not yet been assigned."; card.append(provider);
+    customerRequestList.append(card);
+  });
+}
+
+get("refreshCustomerRequests")?.addEventListener("click", loadCustomerRequests);
 
 if (signOutLink) signOutLink.addEventListener("click", async event => {
   event.preventDefault();
