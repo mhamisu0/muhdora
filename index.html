@@ -13,7 +13,7 @@
 <body>
 <header class="topbar">
   <a class="brand" href="./" aria-label="MUHDORA home"><span class="brand-mark">M</span><span>MUHDORA<small>EVERY SERVICE. ONE PLACE.</small></span></a>
-  <nav id="mainNav" hidden><a href="#services">Explore services</a><a href="#how">How it works</a><a href="#providers">Become a provider</a></nav>
+  <nav id="mainNav" hidden><a href="#customerDashboard">My requests</a><a href="#services">Explore services</a><a href="#how">How it works</a><a href="#providers">Become a provider</a></nav>
   <div class="account-nav" id="accountNav"><a id="signInLink" href="login.html">Sign in</a><a class="nav-cta" id="signUpLink" href="signup.html">Create account</a><a id="signOutLink" href="#" hidden>Sign out</a></div>
 </header>
 <section id="guestLanding" class="guest-landing">
@@ -62,6 +62,13 @@
       <button class="button primary full" type="submit">Submit service request</button>
       <p class="form-message" id="formMessage" role="status"></p>
     </form>
+  </section>
+
+
+  <section class="customer-dashboard" id="customerDashboard" hidden>
+    <div class="section-heading"><div><span class="eyebrow">YOUR ACCOUNT</span><h2>My service requests</h2></div><button class="button secondary" id="refreshCustomerRequests" type="button">Refresh requests</button></div>
+    <p id="customerDashboardMessage" class="customer-dashboard-message" role="status">Loading your requests...</p>
+    <div id="customerRequestList" class="customer-request-list"></div>
   </section>
 
   <section class="section steps" id="how" hidden><span class="eyebrow">SIMPLE BY DESIGN</span><h2>How MUHDORA will work</h2><div class="step-grid">
