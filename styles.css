@@ -70,3 +70,5 @@
 .customer-request-ref{font-size:11px!important;color:var(--muted)!important;word-break:break-all}
 .customer-request-progress{font-weight:700;color:var(--teal)!important}
 @media(max-width:700px){.customer-dashboard{padding:48px 18px}.customer-request-list{grid-template-columns:1fr}.customer-dashboard .section-heading{align-items:stretch;flex-direction:column}.customer-dashboard .button{width:100%}}
+
+.customer-request-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.customer-request-actions .button{min-height:44px}
