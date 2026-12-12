@@ -4,7 +4,7 @@ const message = text => { el("adminMessage").textContent = text; };
 let requests = [];
 let providers = [];
 
-const statusNames = {pending:"Pending",accepted:"Accepted",in_progress:"In progress",completed:"Completed",cancelled:"Cancelled",declined:"Declined"};
+const statusNames = {pending:"Pending",accepted:"Accepted",in_progress:"In progress",awaiting_customer_confirmation:"Awaiting customer confirmation",completed:"Completed",cancelled:"Cancelled",declined:"Declined"};
 const dateText = value => value ? new Date(value).toLocaleString() : "—";
 
 function updateStats() {
