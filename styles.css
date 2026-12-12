@@ -55,3 +55,18 @@
 .provider-job-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
 .provider-job-actions .button{min-height:44px}
 @media(max-width:600px){.provider-form-card,.provider-status-card{padding:20px}.provider-job-heading{align-items:flex-start;flex-direction:column}.provider-job-actions .button{flex:1}}
+
+
+/* Customer request tracking */
+.customer-dashboard{padding:70px max(7vw,24px);background:#f5f8f9}
+.customer-dashboard .section-heading{margin-bottom:14px}
+.customer-dashboard-message{font-size:13px;color:var(--teal);margin:0 0 18px}
+.customer-request-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.customer-request-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px;min-width:0}
+.customer-request-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.customer-request-head h3{font-size:17px;margin:0}
+.customer-request-card>p{font-size:13px;line-height:1.55;color:var(--ink);overflow-wrap:anywhere}
+.customer-request-meta{font-size:12px!important;color:var(--muted)!important}
+.customer-request-ref{font-size:11px!important;color:var(--muted)!important;word-break:break-all}
+.customer-request-progress{font-weight:700;color:var(--teal)!important}
+@media(max-width:700px){.customer-dashboard{padding:48px 18px}.customer-request-list{grid-template-columns:1fr}.customer-dashboard .section-heading{align-items:stretch;flex-direction:column}.customer-dashboard .button{width:100%}}
