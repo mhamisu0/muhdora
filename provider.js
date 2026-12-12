@@ -3,7 +3,7 @@ const el = id => document.getElementById(id);
 let currentUser = null;
 let providerProfile = null;
 let jobs = [];
-const statusLabels = {pending:"Awaiting response",accepted:"Accepted",in_progress:"In progress",completed:"Completed",cancelled:"Cancelled",declined:"Declined"};
+const statusLabels = {pending:"Awaiting response",accepted:"Accepted",in_progress:"In progress",awaiting_customer_confirmation:"Awaiting customer confirmation",completed:"Completed",cancelled:"Cancelled",declined:"Declined"};
 const safeText = value => value == null || value === "" ? "—" : String(value);
 
 async function loadProvider() {
@@ -46,7 +46,7 @@ async function loadJobs(){
   el("providerJobTotal").textContent=jobs.length;
   el("providerJobPending").textContent=jobs.filter(j=>j.status==="pending").length;
   el("providerJobProgress").textContent=jobs.filter(j=>j.status==="in_progress").length;
-  el("providerJobCompleted").textContent=jobs.filter(j=>j.status==="completed").length;
+  el("providerJobCompleted").textContent=jobs.filter(j=>j.status==="completed" || j.status==="awaiting_customer_confirmation").length;
   renderJobs();el("providerMessage").textContent="Approved provider account. "+jobs.length+" assigned job(s) loaded.";
 }
 
