@@ -20,6 +20,23 @@ const services = [
 
 const supabaseClient = window.muhdoraSupabase;
 
+const locationAreas = {
+  "Katsina State": ["Bakori","Batagarawa","Batsari","Baure","Bindawa","Charanchi","Dandume","Danja","Dan Musa","Daura","Dutsi","Dutsin-Ma","Faskari","Funtua","Ingawa","Jibia","Kafur","Kaita","Kankara","Kankia","Katsina","Kurfi","Kusada","Mai'Adua","Malumfashi","Mani","Mashi","Matazu","Musawa","Rimi","Sabuwa","Safana","Sandamu","Zango"],
+  "Kaduna State": ["Birnin Gwari","Chikun","Giwa","Igabi","Ikara","Jaba","Jema'a","Kachia","Kaduna North","Kaduna South","Kaduna South (urban)","Kagarko","Kajuru","Kaura","Kauru","Kubau","Kudan","Lere","Makarfi","Sabon Gari","Sanga","Soba","Zangon Kataf"],
+  "Abuja (FCT)": ["Abaji","Bwari","Gwagwalada","Kuje","Kwali","Municipal Area Council (AMAC)"]
+};
+const stateField = get("location"), areaField = get("area");
+function updateAreaOptions() {
+  if (!stateField || !areaField) return;
+  const areas = locationAreas[stateField.value] || [];
+  areaField.replaceChildren();
+  const first = document.createElement("option"); first.value = ""; first.textContent = areas.length ? "Choose an LGA / Area Council" : "Choose your state first"; areaField.append(first);
+  areas.forEach(name => { const option=document.createElement("option"); option.value=name; option.textContent=name; areaField.append(option); });
+  areaField.disabled = !areas.length;
+}
+stateField?.addEventListener("change", updateAreaOptions);
+
+
 const get = id => document.getElementById(id);
 
 function showMessage(id, text) {
@@ -116,7 +133,7 @@ async function loadCustomerRequests() {
   const { data: sessionData, error: sessionError } = await client.auth.getSession();
   const user = sessionData?.session?.user;
   if (sessionError || !user) { showMessage("customerDashboardMessage", "Please sign in to view your requests."); return; }
-  const { data, error } = await client.from("service_requests").select("id,category,location,details,preferred_date,status,provider_id,created_at").eq("user_id", user.id).order("created_at", { ascending: false });
+  const { data, error } = await client.from("service_requests").select("id,category,location,area,landmark,details,preferred_date,status,provider_id,created_at").eq("user_id", user.id).order("created_at", { ascending: false });
   if (loadId !== customerRequestLoadId) return;
   if (error) { console.error("Customer request loading failed:", error); showMessage("customerDashboardMessage", "We could not load your requests. Please refresh and try again."); return; }
   const requests = data || [];
@@ -130,7 +147,7 @@ async function loadCustomerRequests() {
     const status = document.createElement("span"); status.className = "status-pill status-" + request.status; status.textContent = (request.status || "pending").replaceAll("_", " ");
     head.append(title, status); card.append(head);
     const details = document.createElement("p"); details.textContent = request.details; card.append(details);
-    const meta = document.createElement("p"); meta.className = "customer-request-meta"; meta.textContent = "Location: " + request.location + " · Preferred date: " + (request.preferred_date || "Not specified"); card.append(meta);
+    const meta = document.createElement("p"); meta.className = "customer-request-meta"; meta.textContent = "Location: " + [request.location,request.area,request.neighborhood,request.landmark ? "Near "+request.landmark : ""].filter(Boolean).join(" · ") + " · Preferred date: " + (request.preferred_date || "Not specified"); card.append(meta);
     const ref = document.createElement("p"); ref.className = "customer-request-ref"; ref.textContent = "Reference: " + request.id; card.append(ref);
     const progress = document.createElement("p"); progress.className = "customer-request-progress"; progress.textContent = labels[request.status] || "Status update"; card.append(progress);
     const provider = document.createElement("p"); provider.className = "customer-request-meta"; provider.textContent = request.provider_id ? "A service provider has been assigned to your request." : "A service provider has not yet been assigned."; card.append(provider);
@@ -226,6 +243,9 @@ if (requestForm) {
         user_id: session.user.id,
         category: get("category").value,
         location: get("location").value,
+        area: get("area").value,
+        neighborhood: get("neighborhood").value.trim(),
+        landmark: get("landmark").value.trim(),
         details: get("details").value.trim(),
         preferred_date: get("date").value || null,
         contact_name: get("name").value.trim(),
