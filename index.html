@@ -55,7 +55,10 @@
     <div id="requestAccessMessage" class="request-form"><p>Please sign in or create a MUHDORA account to request a service.</p><div class="hero-actions"><a class="button primary" href="login.html">Sign in</a><a class="button secondary" href="signup.html">Create account</a></div></div>
     <form id="requestForm" class="request-form" hidden>
       <label>Service category<select id="category" required><option value="">Choose a category</option></select></label>
-      <label>Your location<select id="location" required><option value="">Choose a launch location</option><option>Katsina State</option><option>Kaduna State</option><option>Abuja (FCT)</option><option>Another location (waitlist only)</option></select></label>
+      <label>State / territory<select id="location" required><option value="">Choose a launch location</option><option>Katsina State</option><option>Kaduna State</option><option>Abuja (FCT)</option></select></label>
+      <label>Local Government Area / Area Council<select id="area" required disabled><option value="">Choose your state first</option></select></label>
+      <label>Specific area / neighbourhood<input id="neighborhood" type="text" placeholder="e.g. GRA, Sabon Gari, Barnawa, Wuse 2" required></label>
+      <label>Nearby landmark<input id="landmark" type="text" placeholder="e.g. opposite a school, near a hospital or market" required></label>
       <label>Describe the service you need<textarea id="details" rows="4" placeholder="Tell us what needs to be done..." required></textarea></label>
       <div class="form-row"><label>Preferred date<input id="date" type="date"></label><label>Contact name<input id="name" type="text" placeholder="Your name" required></label></div>
       <label>Phone number<input id="phone" type="tel" placeholder="e.g. 08012345678" required></label>
