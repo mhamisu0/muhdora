@@ -3,6 +3,8 @@ const el = id => document.getElementById(id);
 const message = text => { el("adminMessage").textContent = text; };
 let requests = [];
 let providers = [];
+let commissionRates = [];
+let currentAdminId = null;
 
 const statusNames = {pending:"Pending",accepted:"Accepted",in_progress:"In progress",awaiting_customer_confirmation:"Awaiting customer confirmation",completed:"Completed",cancelled:"Cancelled",declined:"Declined"};
 const dateText = value => value ? new Date(value).toLocaleString() : "—";
@@ -43,7 +45,13 @@ function renderRequests() {
     const select=document.createElement("select");select.setAttribute("aria-label","Update status for request "+r.id);
     Object.entries(statusNames).forEach(([value,label])=>{const option=document.createElement("option");option.value=value;option.textContent=label;option.selected=value===r.status;select.append(option);});
     select.addEventListener("change",()=>changeStatus(r.id,select.value,select));
-    actionTd.append(select);tr.append(actionTd);rows.append(tr);
+    actionTd.append(select);tr.append(actionTd);
+    const pricingTd=document.createElement("td");
+    const priceInput=document.createElement("input");priceInput.type="number";priceInput.min="1";priceInput.step="0.01";priceInput.placeholder="Agreed price";priceInput.value=r.agreed_job_value??"";priceInput.style.width="120px";
+    const commissionInfo=document.createElement("small");commissionInfo.style.display="block";commissionInfo.textContent=r.platform_commission!=null?"MUHDORA: ₦"+Number(r.platform_commission).toLocaleString("en-NG")+" · Provider: ₦"+Number(r.provider_earnings).toLocaleString("en-NG"):"Choose an approved price band";
+    const savePrice=document.createElement("button");savePrice.type="button";savePrice.className="button primary";savePrice.textContent="Set price";
+    savePrice.addEventListener("click",()=>setJobPrice(r.id,priceInput,savePrice,commissionInfo));
+    pricingTd.append(priceInput,savePrice,commissionInfo);tr.append(pricingTd);rows.append(tr);
   });
 }
 
@@ -51,9 +59,35 @@ async function loadRequests() {
   const {data,error}=await client.from("service_requests").select("*").order("created_at",{ascending:false});
   if(error){console.error(error);message("Could not load requests: "+error.message);return;}
   requests=data||[];
+  const {data:rateData,error:rateError}=await client.from("commission_rates").select("job_value,commission_amount").eq("active",true).order("job_value");
+  if(rateError){message("Requests loaded, but commission rates could not be loaded: "+rateError.message);return;}
+  commissionRates=rateData||[];
   const {data:providerData,error:providerError}=await client.from("provider_profiles").select("*").order("created_at",{ascending:false});
   if(providerError){console.error(providerError);message("Requests loaded, but provider applications could not be loaded: "+providerError.message);return;}
   providers=providerData||[];renderProviders();updateStats();renderRequests();el("providerAdminSection").hidden=false;message("Administrator access confirmed. "+requests.length+" request(s) and "+providers.length+" provider application(s) loaded.");
+}
+
+async function setJobPrice(id,input,button,info){
+  const value=Number(input.value);
+  if(!Number.isFinite(value)||value<=0){message("Enter a valid agreed job price.");return;}
+  const rate=commissionRates.find(x=>Number(x.job_value)===value);
+  if(!rate){message("No commission rate is configured for ₦"+value.toLocaleString("en-NG")+". Add that exact job value to the commission table first.");return;}
+  const item=requests.find(r=>r.id===id);
+  if(!item?.provider_id){message("Assign an approved provider before setting the final job price.");return;}
+  if(item.status==="completed"){message("This request is already completed; its earnings record cannot be repriced here.");return;}
+  button.disabled=true;
+  const commission=Number(rate.commission_amount);
+  const net=value-commission;
+  const {data:sessionData}=await client.auth.getSession();
+  const {error}=await client.from("service_requests").update({
+    agreed_job_value:value,platform_commission:commission,provider_earnings:net,
+    pricing_set_by:sessionData?.session?.user?.id,pricing_set_at:new Date().toISOString()
+  }).eq("id",id);
+  button.disabled=false;
+  if(error){message("Could not save job price: "+error.message);return;}
+  Object.assign(item,{agreed_job_value:value,platform_commission:commission,provider_earnings:net});
+  info.textContent="MUHDORA: ₦"+commission.toLocaleString("en-NG")+" · Provider: ₦"+net.toLocaleString("en-NG");
+  message("Agreed price saved. Customer confirmation will record the provider's earnings.");
 }
 
 async function assignProvider(id,providerId,control){
@@ -101,6 +135,7 @@ async function start() {
   if(!client){message("Secure connection unavailable. Please try again later.");return;}
   const {data,error}=await client.auth.getSession();
   if(error||!data.session){message("Please sign in with your administrator account.");setTimeout(()=>location.replace("login.html"),1200);return;}
+  currentAdminId=data.session.user.id;
   const {data:admin,error:adminError}=await client.from("admin_users").select("user_id").eq("user_id",data.session.user.id).maybeSingle();
   if(adminError||!admin){message("Access denied. This account is not authorised to use the MUHDORA Admin Dashboard.");return;}
   el("adminPanel").hidden=false;
