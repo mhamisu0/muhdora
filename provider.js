@@ -65,7 +65,7 @@ function renderJobs(){
     const badge=document.createElement("span");badge.className="status-pill status-"+job.status;badge.textContent=statusLabels[job.status]||job.status;
     heading.append(title,badge);card.append(heading);
     const detail=document.createElement("p");detail.textContent=job.details;card.append(detail);
-    const meta=document.createElement("div");meta.className="provider-job-meta";meta.textContent="Location: "+safeText(job.location)+" · Preferred date: "+safeText(job.preferred_date)+" · Customer: "+safeText(job.contact_name)+" · Phone: "+safeText(job.phone);card.append(meta);
+    const meta=document.createElement("div");meta.className="provider-job-meta";meta.textContent="Location: "+[job.location,job.area,job.neighborhood,job.landmark ? "Near "+job.landmark : ""].filter(Boolean).join(" · ")+" · Preferred date: "+safeText(job.preferred_date)+" · Customer: "+safeText(job.contact_name)+" · Phone: "+safeText(job.phone);card.append(meta);
     if(job.agreed_job_value!=null){
       const price=document.createElement("p");price.className="provider-job-meta";
       price.textContent="Agreed job value: ₦"+Number(job.agreed_job_value).toLocaleString("en-NG")+" · MUHDORA commission: ₦"+Number(job.platform_commission).toLocaleString("en-NG")+" · Your expected earnings: ₦"+Number(job.provider_earnings).toLocaleString("en-NG");
