@@ -30,7 +30,7 @@ function renderRequests() {
     const add=(value, className="")=>{const td=document.createElement("td");td.textContent=value??"—";if(className)td.className=className;tr.append(td);};
     add(r.id);
     add([r.contact_name,r.phone].filter(Boolean).join(" · "));
-    add([r.category,r.location,r.details].filter(Boolean).join(" — "));
+    add([r.category,[r.location,r.area,r.neighborhood,r.landmark ? "Near "+r.landmark : ""].filter(Boolean).join(" · "),r.details].filter(Boolean).join(" — "));
     add(dateText(r.created_at));
     const statusTd=document.createElement("td");
     const badge=document.createElement("span");badge.className="status-pill status-"+r.status;badge.textContent=statusNames[r.status]||r.status;statusTd.append(badge);tr.append(statusTd);
