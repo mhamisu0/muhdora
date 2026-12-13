@@ -59,7 +59,7 @@ async function loadRequests() {
   const {data,error}=await client.from("service_requests").select("*").order("created_at",{ascending:false});
   if(error){console.error(error);message("Could not load requests: "+error.message);return;}
   requests=data||[];
-  const {data:rateData,error:rateError}=await client.from("commission_rates").select("job_value,commission_amount").eq("active",true).order("job_value");
+  const {data:rateData,error:rateError}=await client.from("commission_rates").select("job_value,min_job_value,max_job_value,commission_amount,commission_percent").eq("active",true).order("min_job_value");
   if(rateError){message("Requests loaded, but commission rates could not be loaded: "+rateError.message);return;}
   commissionRates=rateData||[];
   const {data:providerData,error:providerError}=await client.from("provider_profiles").select("*").order("created_at",{ascending:false});
@@ -70,13 +70,13 @@ async function loadRequests() {
 async function setJobPrice(id,input,button,info){
   const value=Number(input.value);
   if(!Number.isFinite(value)||value<=0){message("Enter a valid agreed job price.");return;}
-  const rate=commissionRates.find(x=>Number(x.job_value)===value);
-  if(!rate){message("No commission rate is configured for ₦"+value.toLocaleString("en-NG")+". Add that exact job value to the commission table first.");return;}
+  const rate=commissionRates.find(x=>value>=Number(x.min_job_value) && (x.max_job_value==null || value<=Number(x.max_job_value)));
+  if(!rate){message("No commission band is configured for ₦"+value.toLocaleString("en-NG")+".");return;}
   const item=requests.find(r=>r.id===id);
   if(!item?.provider_id){message("Assign an approved provider before setting the final job price.");return;}
   if(item.status==="completed"){message("This request is already completed; its earnings record cannot be repriced here.");return;}
   button.disabled=true;
-  const commission=Number(rate.commission_amount);
+  const commission=rate.commission_percent!=null ? value*Number(rate.commission_percent)/100 : Number(rate.commission_amount);
   const net=value-commission;
   const {data:sessionData}=await client.auth.getSession();
   const {error}=await client.from("service_requests").update({
