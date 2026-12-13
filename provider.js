@@ -3,6 +3,7 @@ const el = id => document.getElementById(id);
 let currentUser = null;
 let providerProfile = null;
 let jobs = [];
+let earnings = [];
 const statusLabels = {pending:"Awaiting response",accepted:"Accepted",in_progress:"In progress",awaiting_customer_confirmation:"Awaiting customer confirmation",completed:"Completed",cancelled:"Cancelled",declined:"Declined"};
 const safeText = value => value == null || value === "" ? "—" : String(value);
 
@@ -40,9 +41,13 @@ async function submitProviderApplication(event){
 }
 
 async function loadJobs(){
-  const {data,error}=await client.from("service_requests").select("id,category,location,details,preferred_date,contact_name,phone,status,created_at").eq("provider_id",currentUser.id).order("created_at",{ascending:false});
+  const {data,error}=await client.from("service_requests").select("id,category,location,details,preferred_date,contact_name,phone,status,created_at,agreed_job_value,platform_commission,provider_earnings").eq("provider_id",currentUser.id).order("created_at",{ascending:false});
   if(error){el("providerMessage").textContent="Could not load assigned jobs: "+error.message;return;}
   jobs=data||[];
+  const {data:earningData,error:earningError}=await client.from("provider_earnings").select("request_id,job_value,platform_commission,provider_net,earned_at").eq("provider_id",currentUser.id).eq("status","earned").order("earned_at",{ascending:false});
+  if(earningError){el("providerMessage").textContent="Jobs loaded, but earnings could not be loaded: "+earningError.message;return;}
+  earnings=earningData||[];
+  el("providerEarningsTotal").textContent="₦"+earnings.reduce((sum,e)=>sum+Number(e.provider_net||0),0).toLocaleString("en-NG");
   el("providerJobTotal").textContent=jobs.length;
   el("providerJobPending").textContent=jobs.filter(j=>j.status==="pending").length;
   el("providerJobProgress").textContent=jobs.filter(j=>j.status==="in_progress").length;
@@ -61,8 +66,13 @@ function renderJobs(){
     heading.append(title,badge);card.append(heading);
     const detail=document.createElement("p");detail.textContent=job.details;card.append(detail);
     const meta=document.createElement("div");meta.className="provider-job-meta";meta.textContent="Location: "+safeText(job.location)+" · Preferred date: "+safeText(job.preferred_date)+" · Customer: "+safeText(job.contact_name)+" · Phone: "+safeText(job.phone);card.append(meta);
+    if(job.agreed_job_value!=null){
+      const price=document.createElement("p");price.className="provider-job-meta";
+      price.textContent="Agreed job value: ₦"+Number(job.agreed_job_value).toLocaleString("en-NG")+" · MUHDORA commission: ₦"+Number(job.platform_commission).toLocaleString("en-NG")+" · Your expected earnings: ₦"+Number(job.provider_earnings).toLocaleString("en-NG");
+      card.append(price);
+    }
     const actions=document.createElement("div");actions.className="provider-job-actions";
-    const choices=job.status==="pending"?[["accepted","Accept job"],["declined","Decline job"]]:job.status==="accepted"?[["in_progress","Start job"],["declined","Decline job"]]:job.status==="in_progress"?[["completed","Mark completed"]]:[];
+    const choices=job.status==="pending"?[["accepted","Accept job"],["declined","Decline job"]]:job.status==="accepted"?[["in_progress","Start job"],["declined","Decline job"]]:job.status==="in_progress"?[["awaiting_customer_confirmation","Mark work finished"]]:[];
     choices.forEach(([status,label])=>{const button=document.createElement("button");button.type="button";button.className="button "+(status==="declined"?"secondary":"primary");button.textContent=label;button.addEventListener("click",()=>updateJob(job.id,status,button));actions.append(button);});
     if(actions.childElementCount)card.append(actions);list.append(card);
   });
