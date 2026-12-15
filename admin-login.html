@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1f33"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css"><title>Administrator sign in | MUHDORA</title></head>
+<body class="auth-page"><div class="auth-brand"><a class="brand" href="./"><span class="brand-mark">M</span><span>MUHDORA<small>ADMINISTRATOR ACCESS</small></span></a></div>
+<main class="auth-wrap"><div class="auth-card"><span class="eyebrow">RESTRICTED ACCESS</span><h1>Administrator sign in</h1><p>This private sign-in is only for authorised MUHDORA administrators.</p>
+<form id="loginForm" class="auth-form"><input id="loginType" type="hidden" value="admin">
+<label>Administrator email<input id="loginIdentity" type="email" placeholder="Administrator email" autocomplete="username" required></label>
+<label>Password<input id="loginPassword" type="password" placeholder="Your password" autocomplete="current-password" required></label>
+<button class="button primary" type="submit">Sign in securely</button><p id="loginMessage" class="auth-message" role="status"></p></form>
+<div class="auth-links"><a href="./">← Back to MUHDORA</a></div></div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script src="supabase.js"></script><script src="account.js"></script></body></html>
