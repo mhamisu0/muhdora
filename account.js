@@ -1,16 +1,19 @@
 const client = window.muhdoraSupabase;
 
-// Route an existing administrator session to the private dashboard.
+// Route existing sessions only after checking their database-backed role.
 if (client && !window.location.pathname.endsWith("/reset-password.html")) {
-  client.auth.getSession().then(async ({ data, error }) => {
+  client.auth.getSession().then(async ({data,error}) => {
     if (error || !data.session) return;
-    const { data: adminRecord, error: adminCheckError } = await client
-      .from("admin_users")
-      .select("user_id")
-      .eq("user_id", data.session.user.id)
-      .maybeSingle();
-    window.location.replace(!adminCheckError && adminRecord ? "admin.html" : "./");
-  }).catch(error => console.error("Could not check existing session:", error));
+    const userId = data.session.user.id;
+    const {data:adminRecord,error:adminError} = await client.from("admin_users").select("user_id").eq("user_id",userId).maybeSingle();
+    if (!adminError && adminRecord) {
+      window.location.replace("admin.html");
+      return;
+    }
+    const {data:profile,error:profileError} = await client.from("profiles").select("account_type").eq("id",userId).maybeSingle();
+    if (profileError || !profile) return;
+    window.location.replace(profile.account_type === "provider" ? "provider.html" : "./");
+  }).catch(error => console.error("Could not check existing session:",error));
 }
 const el = id => document.getElementById(id);
 const message = (id, text) => { if (el(id)) el(id).textContent = text; };
