@@ -35,25 +35,73 @@ if (signup) signup.addEventListener("submit", async e => {
 
 const login=el("loginForm");
 if(login) login.addEventListener("submit",async e=>{
-  e.preventDefault(); const button=login.querySelector('button[type="submit"]');
+  e.preventDefault();
+  const button=login.querySelector('button[type="submit"]');
   if(!client) return message("loginMessage","Connection unavailable. Please try again later.");
-  button.disabled=true; message("loginMessage","Signing in...");
+  button.disabled=true;
+  message("loginMessage","Signing in and verifying your account type...");
+  let signedIn = false;
   try {
-    const {data,error}=await client.auth.signInWithPassword({email:el("loginIdentity").value.trim(),password:el("loginPassword").value});
-    if(error) return message("loginMessage","Sign in failed: "+error.message);
-    message("loginMessage","Signed in successfully. Checking your account access...");
-    const {data: adminRecord, error: adminCheckError} = await client
-      .from("admin_users")
-      .select("user_id")
-      .eq("user_id", data.user.id)
-      .maybeSingle();
-    if (!adminCheckError && adminRecord) {
-      window.location.replace("admin.html");
-    } else {
-      window.location.replace("./");
+    const requestedType=el("loginType").value;
+    const {data,error}=await client.auth.signInWithPassword({
+      email:el("loginIdentity").value.trim(),
+      password:el("loginPassword").value
+    });
+    if(error) {
+      message("loginMessage","Sign in failed: "+error.message);
+      return;
     }
-  } catch(err) { message("loginMessage","Unable to sign in. Please try again."); }
-  finally { button.disabled=false; }
+    signedIn = true;
+    const userId=data.user.id;
+
+    if(requestedType==="admin") {
+      const {data:adminRecord,error:adminError}=await client
+        .from("admin_users").select("user_id").eq("user_id",userId).maybeSingle();
+      if(adminError) throw adminError;
+      if(!adminRecord) {
+        await client.auth.signOut();
+        signedIn=false;
+        message("loginMessage","Access denied. This account is not authorised as a MUHDORA administrator.");
+        return;
+      }
+      window.location.replace("admin.html");
+      return;
+    }
+
+    const {data:profile,error:profileError}=await client
+      .from("profiles").select("id,account_type").eq("id",userId).maybeSingle();
+    if(profileError) throw profileError;
+    if(!profile) throw new Error("Your account profile could not be verified. Please contact MUHDORA support.");
+
+    const {data:providerProfile,error:providerError}=await client
+      .from("provider_profiles").select("user_id,status").eq("user_id",userId).maybeSingle();
+    if(providerError) throw providerError;
+
+    if(requestedType==="provider") {
+      if(profile.account_type!=="provider") {
+        await client.auth.signOut();
+        signedIn=false;
+        message("loginMessage","This is not a registered provider account. Please choose Customer or apply for a provider account.");
+        return;
+      }
+      window.location.replace("provider.html");
+      return;
+    }
+
+    if(profile.account_type!=="customer" || providerProfile) {
+      await client.auth.signOut();
+      signedIn=false;
+      message("loginMessage","This account is not registered as a customer. Please choose the correct account type.");
+      return;
+    }
+    window.location.replace("./");
+  } catch(err) {
+    console.error("Account role verification failed:",err);
+    if(signedIn) await client.auth.signOut();
+    message("loginMessage","We could not verify your account type. Please try again or contact support.");
+  } finally {
+    button.disabled=false;
+  }
 });
 
 const recovery=el("recoveryForm");
