@@ -25,6 +25,7 @@ const locationAreas = {
   "Kaduna State": ["Birnin Gwari","Chikun","Giwa","Igabi","Ikara","Jaba","Jema'a","Kachia","Kaduna North","Kaduna South","Kaduna South (urban)","Kagarko","Kajuru","Kaura","Kauru","Kubau","Kudan","Lere","Makarfi","Sabon Gari","Sanga","Soba","Zangon Kataf"],
   "Abuja (FCT)": ["Abaji","Bwari","Gwagwalada","Kuje","Kwali","Municipal Area Council (AMAC)"]
 };
+const get = id => document.getElementById(id);
 const stateField = get("location"), areaField = get("area");
 function updateAreaOptions() {
   if (!stateField || !areaField) return;
@@ -36,8 +37,6 @@ function updateAreaOptions() {
 }
 stateField?.addEventListener("change", updateAreaOptions);
 
-
-const get = id => document.getElementById(id);
 
 function showMessage(id, text) {
   const element = get(id);
