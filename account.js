@@ -1,7 +1,7 @@
 const client = window.muhdoraSupabase;
 
 // Route existing sessions only after checking their database-backed role.
-if (client && !window.location.pathname.endsWith("/reset-password.html")) {
+if (client && !window.location.pathname.endsWith("/reset-password.html") && !window.location.pathname.endsWith("/login.html") && !window.location.pathname.endsWith("/admin-login.html")) {
   client.auth.getSession().then(async ({data,error}) => {
     if (error || !data.session) return;
     const userId = data.session.user.id;
