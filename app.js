@@ -137,7 +137,7 @@ async function loadCustomerRequests() {
   const { data: sessionData, error: sessionError } = await client.auth.getSession();
   const user = sessionData?.session?.user;
   if (sessionError || !user) { showMessage("customerDashboardMessage", "Please sign in to view your requests."); return; }
-  const { data, error } = await client.from("service_requests").select("id,category,location,area,neighborhood,landmark,details,preferred_date,status,provider_id,created_at").eq("user_id", user.id).order("created_at", { ascending: false });
+  const { data, error } = await client.from("service_requests").select("id,category,location,area,neighborhood,landmark,details,preferred_date,status,provider_id,provider_arrived_at,provider_arrival_location,provider_arrival_note,created_at").eq("user_id", user.id).order("created_at", { ascending: false });
   if (loadId !== customerRequestLoadId) return;
   if (error) { console.error("Customer request loading failed:", error); showMessage("customerDashboardMessage", "We could not load your requests. Please refresh and try again."); return; }
   const requests = data || [];
@@ -155,6 +155,7 @@ async function loadCustomerRequests() {
     const ref = document.createElement("p"); ref.className = "customer-request-ref"; ref.textContent = "Reference: " + request.id; card.append(ref);
     const progress = document.createElement("p"); progress.className = "customer-request-progress"; progress.textContent = labels[request.status] || "Status update"; card.append(progress);
     const provider = document.createElement("p"); provider.className = "customer-request-meta"; provider.textContent = request.provider_id ? "A service provider has been assigned to your request." : "A service provider has not yet been assigned."; card.append(provider);
+    if(request.provider_arrived_at){const arrival=document.createElement("p");arrival.className="customer-request-progress";arrival.textContent="Provider arrival: "+(request.provider_arrival_location||"Location shared")+(request.provider_arrival_note?" · "+request.provider_arrival_note:"")+" · "+new Date(request.provider_arrived_at).toLocaleString();card.append(arrival);}
     if (request.status === "awaiting_customer_confirmation") {
       const actions = document.createElement("div"); actions.className = "customer-request-actions";
       const confirm = document.createElement("button"); confirm.type = "button"; confirm.className = "button primary"; confirm.textContent = "Confirm work completed";
