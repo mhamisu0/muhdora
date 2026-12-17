@@ -11,6 +11,8 @@ async function loadProvider() {
   const {data:{session},error:sessionError}=await client.auth.getSession();
   if(sessionError || !session){location.replace("login.html");return;}
   currentUser=session.user;
+  const {data:accountProfile,error:accountError}=await client.from("profiles").select("account_type").eq("id",currentUser.id).maybeSingle();
+  if(accountError || accountProfile?.account_type!=="provider"){await client.auth.signOut();location.replace("login.html");return;}
   const {data:profile,error}=await client.from("provider_profiles").select("*").eq("user_id",currentUser.id).maybeSingle();
   if(error){el("providerMessage").textContent="Could not load provider profile: "+error.message;return;}
   providerProfile=profile;
@@ -41,7 +43,7 @@ async function submitProviderApplication(event){
 }
 
 async function loadJobs(){
-  const {data,error}=await client.from("service_requests").select("id,category,location,details,preferred_date,contact_name,phone,status,created_at,agreed_job_value,platform_commission,provider_earnings").eq("provider_id",currentUser.id).order("created_at",{ascending:false});
+  const {data,error}=await client.from("service_requests").select("id,category,location,area,neighborhood,landmark,details,preferred_date,contact_name,phone,status,created_at,agreed_job_value,platform_commission,provider_earnings").eq("provider_id",currentUser.id).order("created_at",{ascending:false});
   if(error){el("providerMessage").textContent="Could not load assigned jobs: "+error.message;return;}
   jobs=data||[];
   const {data:earningData,error:earningError}=await client.from("provider_earnings").select("request_id,job_value,platform_commission,provider_net,earned_at").eq("provider_id",currentUser.id).eq("status","earned").order("earned_at",{ascending:false});
@@ -87,4 +89,4 @@ async function updateJob(id,status,button){
 el("providerForm").addEventListener("submit",submitProviderApplication);
 el("providerRefresh").addEventListener("click",loadProvider);
 el("providerSignOut").addEventListener("click",async event=>{event.preventDefault();await client.auth.signOut();location.replace("login.html");});
-if(client)loadProvider();else el("providerMessage").textContent="Secure connection unavailable. Please try again later.";
+if(client){loadProvider();setInterval(()=>{if(!document.hidden)loadProvider();},20000);window.addEventListener("focus",()=>{if(!document.hidden)loadProvider();});}else el("providerMessage").textContent="Secure connection unavailable. Please try again later.";
