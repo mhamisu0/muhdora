@@ -51,7 +51,6 @@ const requestForm = get("requestForm");
 const requestAccessMessage = get("requestAccessMessage");
 const mainNav = get("mainNav");
 const howSection = get("how");
-const providersSection = get("providers");
 const guestActions = get("guestActions");
 const memberActions = get("memberActions");
 const signInLink = get("signInLink");
@@ -95,7 +94,6 @@ function applyAccess(isMember) {
   renderServices(isMember);
   if (mainNav) mainNav.hidden = !isMember;
   if (howSection) howSection.hidden = !isMember;
-  if (providersSection) providersSection.hidden = !isMember;
   if (requestSection) requestSection.hidden = !isMember;
   if (requestForm) requestForm.hidden = !isMember;
   if (requestAccessMessage) requestAccessMessage.hidden = isMember;
