@@ -114,6 +114,13 @@ async function checkMemberAccess() {
   } catch (error) {
     console.error("Session check failed:", error);
   }
+  if (session && window.muhdoraSupabase) {
+    const {data:profile}=await window.muhdoraSupabase.from("profiles").select("account_type").eq("id",session.user.id).maybeSingle();
+    const {data:admin}=await window.muhdoraSupabase.from("admin_users").select("user_id").eq("user_id",session.user.id).maybeSingle();
+    if (admin) { window.location.replace("admin.html"); return; }
+    if (profile?.account_type==="provider") { window.location.replace("provider.html"); return; }
+    if (profile?.account_type!=="customer") { await window.muhdoraSupabase.auth.signOut(); window.location.replace("login.html"); return; }
+  }
   applyAccess(!!session);
 }
 
