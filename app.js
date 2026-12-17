@@ -130,7 +130,7 @@ async function loadCustomerRequests() {
   const { data: sessionData, error: sessionError } = await client.auth.getSession();
   const user = sessionData?.session?.user;
   if (sessionError || !user) { showMessage("customerDashboardMessage", "Please sign in to view your requests."); return; }
-  const { data, error } = await client.from("service_requests").select("id,category,location,area,landmark,details,preferred_date,status,provider_id,created_at").eq("user_id", user.id).order("created_at", { ascending: false });
+  const { data, error } = await client.from("service_requests").select("id,category,location,area,neighborhood,landmark,details,preferred_date,status,provider_id,created_at").eq("user_id", user.id).order("created_at", { ascending: false });
   if (loadId !== customerRequestLoadId) return;
   if (error) { console.error("Customer request loading failed:", error); showMessage("customerDashboardMessage", "We could not load your requests. Please refresh and try again."); return; }
   const requests = data || [];
@@ -173,6 +173,8 @@ async function confirmCustomerCompletion(requestId, button) {
 }
 
 get("refreshCustomerRequests")?.addEventListener("click", loadCustomerRequests);
+window.addEventListener("focus", () => { if (!document.hidden) loadCustomerRequests(); });
+setInterval(() => { if (!document.hidden) loadCustomerRequests(); }, 20000);
 
 if (signOutLink) signOutLink.addEventListener("click", async event => {
   event.preventDefault();
@@ -275,6 +277,8 @@ if (requestForm) {
 
       requestForm.reset();
       showFormMessage("Your request has been submitted successfully. Reference: " + data.id + ". MUHDORA will contact you about the next steps.");
+      await loadCustomerRequests();
+      customerDashboard?.scrollIntoView({behavior:"smooth",block:"start"});
     } catch (error) {
       console.error("Unexpected service request error:", error);
       showFormMessage("Something went wrong while submitting. Please check your internet connection and try again.");
