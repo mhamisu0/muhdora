@@ -76,6 +76,7 @@ function renderJobs(){
     const actions=document.createElement("div");actions.className="provider-job-actions";
     const choices=job.status==="pending"?[["accepted","Accept job"],["declined","Decline job"]]:job.status==="accepted"?[["in_progress","Start job"],["declined","Decline job"]]:job.status==="in_progress"?[["awaiting_customer_confirmation","Mark work finished"]]:[];
     choices.forEach(([status,label])=>{const button=document.createElement("button");button.type="button";button.className="button "+(status==="declined"?"secondary":"primary");button.textContent=label;button.addEventListener("click",()=>updateJob(job.id,status,button));actions.append(button);});
+    if(job.status==="accepted" || job.status==="in_progress"){const arrived=document.createElement("button");arrived.type="button";arrived.className="button secondary";arrived.textContent=job.provider_arrived_at?"Update arrival details":"Record arrival";arrived.addEventListener("click",()=>recordArrival(job,arrived));actions.append(arrived);}
     if(actions.childElementCount)card.append(actions);list.append(card);
   });
 }
@@ -90,3 +91,5 @@ el("providerForm").addEventListener("submit",submitProviderApplication);
 el("providerRefresh").addEventListener("click",loadProvider);
 el("providerSignOut").addEventListener("click",async event=>{event.preventDefault();await client.auth.signOut();location.replace("login.html");});
 if(client){loadProvider();setInterval(()=>{if(!document.hidden)loadProvider();},20000);window.addEventListener("focus",()=>{if(!document.hidden)loadProvider();});}else el("providerMessage").textContent="Secure connection unavailable. Please try again later.";
+
+async function recordArrival(job,button){const place=prompt("Enter the place or area where you have arrived:");if(!place||!place.trim())return;const note=prompt("Optional arrival note (e.g. near the main gate):")||"";button.disabled=true;const {error}=await client.from("service_requests").update({provider_arrived_at:new Date().toISOString(),provider_arrival_location:place.trim(),provider_arrival_note:note.trim()}).eq("id",job.id).eq("provider_id",currentUser.id);button.disabled=false;if(error){el("providerMessage").textContent="Could not save arrival details: "+error.message;return;}el("providerMessage").textContent="Arrival details shared with the customer.";await loadJobs();}
