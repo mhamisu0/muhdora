@@ -1,5 +1,5 @@
-const CACHE_NAME = "muhdora-v24";
-const CORE_FILES = ["./","./index.html","./styles.css","./app.js","./account.js","./supabase.js","./manifest.webmanifest","./icon.svg"];
+const CACHE_NAME = "muhdora-v25";
+const CORE_FILES = ["./","./index.html","./styles.css","./app.js","./account.js","./supabase.js","./notifications.js","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
