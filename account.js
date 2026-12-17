@@ -40,68 +40,72 @@ const login=el("loginForm");
 if(login) login.addEventListener("submit",async e=>{
   e.preventDefault();
   const button=login.querySelector('button[type="submit"]');
-  if(!client) return message("loginMessage","Connection unavailable. Please try again later.");
+  if(!client) return message("loginMessage","Connection unavailable. Please refresh and try again.");
   button.disabled=true;
-  message("loginMessage","Signing in and verifying your account type...");
-  let signedIn = false;
+  let signedIn=false;
+  const setStatus=text=>message("loginMessage",text);
+  const timed=async(promise,stage)=>{
+    let timer;
+    try {
+      return await Promise.race([
+        promise,
+        new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(stage+" is taking too long. Check your internet connection and try again.")),15000);})
+      ]);
+    } finally { clearTimeout(timer); }
+  };
   try {
     const requestedType=el("loginType").value;
-    const {data,error}=await client.auth.signInWithPassword({
+    setStatus("Connecting securely...");
+    const {data,error}=await timed(client.auth.signInWithPassword({
       email:el("loginIdentity").value.trim(),
       password:el("loginPassword").value
-    });
+    }),"Sign-in");
     if(error) {
-      message("loginMessage","Sign in failed: "+error.message);
+      setStatus("Sign in failed: "+error.message);
       return;
     }
-    signedIn = true;
+    if(!data?.user?.id) throw new Error("Authentication succeeded but no account identity was returned.");
+    signedIn=true;
     const userId=data.user.id;
 
     if(requestedType==="admin") {
-      const {data:adminRecord,error:adminError}=await client
-        .from("admin_users").select("user_id").eq("user_id",userId).maybeSingle();
-      if(adminError) throw adminError;
+      setStatus("Checking administrator access...");
+      const {data:adminRecord,error:adminError}=await timed(client.from("admin_users").select("user_id").eq("user_id",userId).maybeSingle(),"Administrator verification");
+      if(adminError) throw new Error("Administrator verification failed: "+adminError.message);
       if(!adminRecord) {
-        await client.auth.signOut();
-        signedIn=false;
-        message("loginMessage","Access denied. This account is not authorised as a MUHDORA administrator.");
+        await client.auth.signOut(); signedIn=false;
+        setStatus("Access denied. This account is not authorised as a MUHDORA administrator.");
         return;
       }
       window.location.replace("admin.html");
       return;
     }
 
-    const {data:profile,error:profileError}=await client
-      .from("profiles").select("id,account_type").eq("id",userId).maybeSingle();
-    if(profileError) throw profileError;
-    if(!profile) throw new Error("Your account profile could not be verified. Please contact MUHDORA support.");
-
-    const {data:providerProfile,error:providerError}=await client
-      .from("provider_profiles").select("user_id,status").eq("user_id",userId).maybeSingle();
-    if(providerError) throw providerError;
+    setStatus("Checking your account type...");
+    const {data:profile,error:profileError}=await timed(client.from("profiles").select("id,account_type").eq("id",userId).maybeSingle(),"Account profile check");
+    if(profileError) throw new Error("Account profile check failed: "+profileError.message);
+    if(!profile) throw new Error("Your account profile could not be found. Please contact MUHDORA support.");
 
     if(requestedType==="provider") {
       if(profile.account_type!=="provider") {
-        await client.auth.signOut();
-        signedIn=false;
-        message("loginMessage","This is not a registered provider account. Please choose Customer or apply for a provider account.");
+        await client.auth.signOut(); signedIn=false;
+        setStatus("This is not a service provider account. Please select Customer or create a provider account.");
         return;
       }
       window.location.replace("provider.html");
       return;
     }
 
-    if(profile.account_type!=="customer" || providerProfile) {
-      await client.auth.signOut();
-      signedIn=false;
-      message("loginMessage","This account is not registered as a customer. Please choose the correct account type.");
+    if(profile.account_type!=="customer") {
+      await client.auth.signOut(); signedIn=false;
+      setStatus("This is not a customer account. Please select Service Provider.");
       return;
     }
     window.location.replace("./");
   } catch(err) {
-    console.error("Account role verification failed:",err);
+    console.error("MUHDORA sign-in error:",err);
     if(signedIn) await client.auth.signOut();
-    message("loginMessage","We could not verify your account type. Please try again or contact support.");
+    setStatus(err?.message || "We could not complete sign-in. Please try again.");
   } finally {
     button.disabled=false;
   }
