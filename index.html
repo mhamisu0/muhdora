@@ -13,7 +13,7 @@
 <body>
 <header class="topbar">
   <a class="brand" href="./" aria-label="MUHDORA home"><span class="brand-mark">M</span><span>MUHDORA<small>EVERY SERVICE. ONE PLACE.</small></span></a>
-  <nav id="mainNav" hidden><a href="#customerDashboard">My requests</a><a href="#services">Explore services</a><a href="#how">How it works</a></nav>
+  <nav id="mainNav" hidden><a href="#walletPanel">My wallet</a><a href="#customerDashboard">My requests</a><a href="#services">Explore services</a><a href="#how">How it works</a></nav>
   <div class="account-nav" id="accountNav"><a id="signInLink" href="login.html">Sign in</a><a class="nav-cta" id="signUpLink" href="signup.html">Create account</a><a id="signOutLink" href="#" hidden>Sign out</a></div>
 </header>
 <section id="guestLanding" class="guest-landing">
@@ -68,6 +68,14 @@
   </section>
 
 
+  <section class="customer-dashboard" id="walletPanel" hidden>
+    <div class="section-heading"><div><span class="eyebrow">MUHDORA WALLET</span><h2>Wallet balance</h2></div><button class="button secondary" id="refreshWallet" type="button">Refresh wallet</button></div>
+    <div class="wallet-card"><span>Available balance</span><strong id="walletBalance">₦0.00</strong><p id="walletMessage" role="status">Loading your wallet...</p>
+      <form id="walletFundForm" class="wallet-fund-form"><label>Amount to add (₦)<input id="walletAmount" type="number" min="100" max="5000000" step="0.01" placeholder="e.g. 5000" required></label><button class="button primary" type="submit" id="walletFundButton">Add money securely</button></form>
+    </div>
+    <h3 class="wallet-history-title">Recent wallet transactions</h3><div id="walletTransactions" class="wallet-transactions"></div>
+  </section>
+
   <section class="customer-dashboard" id="customerDashboard" hidden>
     <div class="section-heading"><div><span class="eyebrow">YOUR ACCOUNT</span><h2>My service requests</h2></div><button class="button secondary" id="refreshCustomerRequests" type="button">Refresh requests</button></div>
     <p id="customerDashboardMessage" class="customer-dashboard-message" role="status">Loading your requests...</p>
@@ -87,6 +95,6 @@
 <script src="supabase.js"></script>
 <script src="app.js"></script>
   
-<script src="notifications.js"></script>
+<script src="notifications.js"></script>\n<script src="wallet.js"></script>
 </body>
 </html>
