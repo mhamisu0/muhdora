@@ -28,9 +28,15 @@
   busy=true;el("walletFundButton").disabled=true;el("walletMessage").textContent="Connecting securely to Monnify...";
   try{
    const {data,error}=await client.functions.invoke("monnify-wallet",{body:{action:"create_deposit",amount}});
-   if(error||!data?.checkoutUrl)throw new Error(data?.error||"Could not start payment. Please try again.");
+   if(error){
+    let detail=error.message||"Payment request failed.";
+    try{const response=error.context;if(response&&typeof response.clone==="function"){const body=await response.clone().json();if(body?.error)detail=body.error;else if(body?.message)detail=body.message;}}
+    catch(_readError){}
+    throw new Error(detail);
+   }
+   if(!data?.checkoutUrl)throw new Error(data?.error||"Monnify did not return a checkout link.");
    location.href=data.checkoutUrl;
-  }catch(err){let message=err.message||"Payment could not be started.";try{const response=err.context;if(response&&typeof response.json==="function"){const body=await response.clone().json();if(body?.error)message=body.error;}}catch(_readError){}el("walletMessage").textContent=message;}
+  }catch(err){el("walletMessage").textContent=err.message||"Payment could not be started.";}
   finally{busy=false;el("walletFundButton").disabled=false;}
  });
  el("refreshWallet")?.addEventListener("click",loadWallet);
