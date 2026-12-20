@@ -102,6 +102,8 @@ function applyAccess(isMember) {
   if (signInLink) signInLink.hidden = isMember;
   if (signUpLink) signUpLink.hidden = isMember;
   if (signOutLink) signOutLink.hidden = !isMember;
+  const menuButton = get("portalMenuOpen");
+  if (menuButton) menuButton.hidden = !isMember;
 }
 
 async function checkMemberAccess() {
