@@ -1,0 +1,70 @@
+/* MUHDORA admin dashboard — balanced responsive layout */
+.admin-page{background:#f3f6f8;min-width:320px}
+.admin-page .topbar{padding-inline:clamp(16px,3vw,48px);min-height:72px;height:auto}
+.admin-page .admin-wrap{width:min(1560px,calc(100% - clamp(28px,5vw,88px)));margin:clamp(24px,3vw,42px) auto 72px}
+.admin-page .admin-heading{padding:clamp(20px,2.5vw,32px);margin-bottom:20px;background:linear-gradient(120deg,#0b1f33,#123b4a);border-radius:18px;color:#fff;box-shadow:0 12px 30px rgba(11,31,51,.09)}
+.admin-page .admin-heading h1{color:#fff;font-size:clamp(28px,3vw,42px);line-height:1.12;margin:9px 0}
+.admin-page .admin-heading p{color:#d4e1e7;font-size:14px;line-height:1.6}
+.admin-page .admin-heading .eyebrow{color:#8ed5c7}
+.admin-page .admin-heading .button{flex:0 0 auto;min-height:46px}
+.admin-page .admin-message{margin:16px 0;padding:14px 17px;border:1px solid #d3e9e3;border-radius:12px;line-height:1.5}
+.admin-page .admin-stats{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:14px;margin:20px 0 28px}
+.admin-page .admin-stats article{min-width:0;min-height:112px;padding:19px 20px;border:1px solid #e3eaee;border-radius:15px;box-shadow:0 5px 18px rgba(11,31,51,.04)}
+.admin-page .admin-stats span{font-size:12px;line-height:1.45}
+.admin-page .admin-stats strong{font-size:clamp(22px,2.1vw,30px);line-height:1.2;overflow-wrap:anywhere}
+.admin-page .admin-section-card{margin-top:24px;padding:clamp(16px,2vw,26px);border:1px solid #e3eaee;border-radius:17px;box-shadow:0 6px 22px rgba(11,31,51,.045)}
+.admin-page .admin-list-head{align-items:center;gap:18px;margin-bottom:18px}
+.admin-page .admin-list-head h2{font-size:clamp(19px,2vw,23px);line-height:1.25}
+.admin-page .admin-list-head p{max-width:620px;line-height:1.55}
+.admin-page .admin-filters{display:grid;grid-template-columns:minmax(220px,1.5fr) minmax(150px,.7fr);gap:10px;align-items:end;min-width:min(100%,420px)}
+.admin-page .admin-filters label{min-width:0;gap:7px;font-size:12px}
+.admin-page .admin-filters input,.admin-page .admin-filters select{width:100%;min-width:0;min-height:46px;font-size:13px}
+.admin-page .admin-table-wrap{width:100%;max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain}
+.admin-page .admin-table{min-width:1040px}
+.admin-page .admin-table th{white-space:nowrap}
+.admin-page .admin-table td{line-height:1.55}
+.admin-page .live-location-list{display:grid;gap:12px;min-width:0}
+.admin-page .live-location-list>*{min-width:0;overflow-wrap:anywhere}
+.admin-page #refreshLiveLocations{min-height:44px;white-space:nowrap}
+@media(max-width:1050px){
+ .admin-page .admin-list-head{align-items:stretch;flex-direction:column}
+ .admin-page .admin-filters{width:100%;grid-template-columns:minmax(0,1fr) minmax(150px,.55fr)}
+}
+@media(max-width:700px){
+ .admin-page .topbar{padding-inline:14px;min-height:66px}
+ .admin-page .account-nav{gap:12px}
+ .admin-page .admin-wrap{width:calc(100% - 24px);margin:18px auto 48px}
+ .admin-page .admin-heading{padding:20px 17px;align-items:stretch;flex-direction:column;gap:14px}
+ .admin-page .admin-heading h1{font-size:29px}
+ .admin-page .admin-heading .button{width:100%}
+ .admin-page .admin-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:14px 0 20px}
+ .admin-page .admin-stats article{min-height:91px;padding:14px 12px;border-radius:12px}
+ .admin-page .admin-stats span{font-size:10px}
+ .admin-page .admin-stats strong{font-size:clamp(18px,5vw,23px);margin-top:7px}
+ .admin-page .admin-section-card{padding:15px 12px;margin-top:18px}
+ .admin-page .admin-list-head{gap:12px}
+ .admin-page .admin-filters{grid-template-columns:1fr 1fr;min-width:0;gap:8px}
+ .admin-page .admin-filters label:first-child{grid-column:1/-1}
+ .admin-page .admin-filters input,.admin-page .admin-filters select{font-size:12px;padding:10px}
+ .admin-page #refreshLiveLocations{width:100%}
+ .admin-page .admin-table{min-width:0;width:100%}
+ .admin-page .admin-table thead{display:none}
+ .admin-page .admin-table tbody{display:grid;gap:11px}
+ .admin-page .admin-table tbody tr{display:block;padding:9px 13px;background:#fff;border:1px solid #e5ebee;border-radius:13px;box-shadow:0 3px 12px rgba(11,31,51,.04)}
+ .admin-page .admin-table tbody td{display:grid;grid-template-columns:minmax(88px,31%) minmax(0,1fr);gap:9px;max-width:none;padding:10px 0;border-bottom:1px solid #edf1f3;font-size:12px;overflow-wrap:anywhere}
+ .admin-page .admin-table tbody td:last-child{border-bottom:0}
+ .admin-page .admin-table tbody td:before{content:attr(data-label);font-size:9px;line-height:1.5;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#71808d}
+ .admin-page .admin-table tbody td[colspan]{display:block}
+ .admin-page .admin-table tbody td[colspan]:before{content:none}
+ .admin-page .admin-table td[data-label="Agreed price & earnings"]{display:flex;flex-direction:column;align-items:stretch;gap:8px}
+ .admin-page .admin-table td[data-label="Agreed price & earnings"]:before{align-self:flex-start}
+ .admin-page .admin-table td[data-label="Agreed price & earnings"] input{width:100%!important}
+ .admin-page .admin-table td[data-label="Review"]{display:flex;flex-wrap:wrap;gap:8px}
+ .admin-page .admin-table td[data-label="Review"]:before{width:100%}
+ .admin-page .admin-table select,.admin-page .admin-table input{width:100%;min-width:0;min-height:42px;font-size:12px}
+}
+@media(max-width:380px){
+ .admin-page .account-nav{font-size:11px}
+ .admin-page .admin-stats article{padding:12px 10px}
+ .admin-page .admin-table tbody td{grid-template-columns:1fr;gap:5px}
+}
