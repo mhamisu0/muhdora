@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1f33"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css"><title>Provider Dashboard | MUHDORA</title></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1f33"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css?v=portals2"><title>Provider Dashboard | MUHDORA</title></head>
 <body class="admin-page">
 <header class="topbar"><a class="brand" href="./"><span class="brand-mark">M</span><span>MUHDORA<small>SERVICE PROVIDER PORTAL</small></span></a><div class="account-nav"><a href="./">Marketplace</a><a href="#" id="providerSignOut">Sign out</a></div></header>
 <main class="admin-wrap">
@@ -19,7 +19,7 @@
 <button class="button primary full" type="submit">Submit provider application</button><p id="providerFormMessage" class="form-message" role="status"></p>
 </form></div></section>
 <section id="providerPending" hidden class="provider-status-card"><span class="eyebrow">APPLICATION STATUS</span><h2 id="providerStatusTitle">Under review</h2><p id="providerStatusText">Your application is being reviewed by MUHDORA.</p></section>
-<section id="providerJobs" hidden>
+<section id="providerJobs" hidden class="provider-jobs-panel">
 <div class="admin-stats"><article><span>Assigned jobs</span><strong id="providerJobTotal">0</strong></article><article><span>Awaiting response</span><strong id="providerJobPending">0</strong></article><article><span>In progress</span><strong id="providerJobProgress">0</strong></article><article><span>Completed</span><strong id="providerJobCompleted">0</strong></article><article><span>Total earnings</span><strong id="providerEarningsTotal">₦0</strong></article></div>
 <div class="admin-list-head"><div><h2>My assigned jobs</h2><p>Only requests assigned to your approved provider account appear here.</p></div></div>
 <div class="provider-job-tools"><label>Search jobs<input id="providerJobSearch" type="search" placeholder="Search service, location or reference"></label><label>Filter by status<select id="providerJobFilter"><option value="all">All jobs</option><option value="pending">Awaiting response</option><option value="accepted">Accepted</option><option value="in_progress">In progress</option><option value="awaiting_customer_confirmation">Awaiting confirmation</option><option value="completed">Completed</option><option value="declined">Declined</option><option value="cancelled">Cancelled</option></select></label></div>
