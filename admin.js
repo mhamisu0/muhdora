@@ -130,6 +130,7 @@ async function reviewProvider(userId,status,button){
   const {error}=await client.from("provider_profiles").update({status}).eq("user_id",userId);
   if(error){button.disabled=false;message("Provider review failed: "+error.message);return;}
   message("Provider application "+status+".");await loadRequests();
+  await loadLiveLocations();
 }
 
 async function changeStatus(id,status,control) {
@@ -139,6 +140,23 @@ async function changeStatus(id,status,control) {
   if(error){console.error(error);message("Status update failed: "+error.message);return;}
   const item=requests.find(r=>r.id===id);if(item)item.status=status;
   updateStats();renderRequests();message("Request status updated to "+(statusNames[status]||status)+".");
+}
+
+
+async function loadLiveLocations(){
+ const host=el("liveLocationRows");if(!host)return;
+ const {data,error}=await client.from("request_live_locations").select("request_id,customer_id,provider_id,latitude,longitude,accuracy_m,customer_sharing,admin_forwarded,updated_at,expires_at").eq("customer_sharing",true).order("updated_at",{ascending:false});
+ host.replaceChildren();if(error){host.textContent="Could not load live locations: "+error.message;return;}
+ if(!data?.length){host.textContent="No customers are currently sharing live locations.";return;}
+ data.forEach(loc=>{const row=document.createElement("article");row.className="provider-job-card";
+ const h=document.createElement("h3");h.textContent="Request "+loc.request_id.slice(0,8);
+ const p=document.createElement("p");p.textContent=loc.latitude==null?"Waiting for customer GPS…":"Coordinates: "+loc.latitude.toFixed(6)+", "+loc.longitude.toFixed(6)+" · Accuracy ±"+Math.round(loc.accuracy_m||0)+"m";
+ const meta=document.createElement("small");meta.textContent="Last update: "+new Date(loc.updated_at).toLocaleString()+" · "+(loc.admin_forwarded?"Forwarded to provider":"Admin only");
+ row.append(h,p,meta);
+ if(loc.latitude!=null){const map=document.createElement("a");map.href="https://www.google.com/maps?q="+loc.latitude+","+loc.longitude;map.target="_blank";map.rel="noopener";map.textContent="Open map";row.append(map);}
+ const b=document.createElement("button");b.type="button";b.className="button "+(loc.admin_forwarded?"secondary":"primary");b.textContent=loc.admin_forwarded?"Stop provider access":"Forward to assigned provider";
+ b.disabled=!loc.provider_id||loc.latitude==null;b.addEventListener("click",async()=>{b.disabled=true;const {error}=await client.from("request_live_locations").update({admin_forwarded:!loc.admin_forwarded}).eq("request_id",loc.request_id);if(error){message("Could not update provider access: "+error.message);b.disabled=false;return;}message(loc.admin_forwarded?"Provider access stopped.":"Live location forwarded to assigned provider.");loadLiveLocations();});
+ row.append(b);host.append(row);});
 }
 
 async function start() {
@@ -152,6 +170,8 @@ async function start() {
   await loadRequests();
 }
 el("refreshRequests").addEventListener("click",loadRequests);
+el("refreshLiveLocations")?.addEventListener("click",loadLiveLocations);
+setInterval(()=>{if(!document.hidden)loadLiveLocations();},10000);
 el("statusFilter").addEventListener("change",renderRequests);
 el("requestSearch").addEventListener("input",renderRequests);
 el("adminSignOut").addEventListener("click",async e=>{e.preventDefault();const target=new URL("admin-login.html?logged_out=1",window.location.href);try{if(client){const {error}=await client.auth.signOut({scope:"local"});if(error)console.error("Administrator sign-out error:",error);}}catch(error){console.error("Administrator sign-out error:",error);}window.location.assign(target.href);});
