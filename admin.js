@@ -154,5 +154,5 @@ async function start() {
 el("refreshRequests").addEventListener("click",loadRequests);
 el("statusFilter").addEventListener("change",renderRequests);
 el("requestSearch").addEventListener("input",renderRequests);
-el("adminSignOut").addEventListener("click",async e=>{e.preventDefault();await client?.auth.signOut();location.replace("login.html");});
+el("adminSignOut").addEventListener("click",async e=>{e.preventDefault();await client?.auth.signOut();location.replace("admin-login.html");});
 start();
