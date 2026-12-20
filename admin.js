@@ -34,26 +34,26 @@ function renderRequests() {
   }
   shown.forEach(r=>{
     const tr=document.createElement("tr");
-    const add=(value, className="")=>{const td=document.createElement("td");td.textContent=value??"—";if(className)td.className=className;tr.append(td);};
-    add(r.id);
-    add([r.contact_name,r.phone].filter(Boolean).join(" · "));
-    add([r.category,[r.location,r.area,r.neighborhood,r.landmark ? "Near "+r.landmark : ""].filter(Boolean).join(" · "),r.details].filter(Boolean).join(" — "));
-    add(dateText(r.created_at));
-    const statusTd=document.createElement("td");
+    const add=(value,label,className="")=>{const td=document.createElement("td");td.dataset.label=label;td.textContent=value??"—";if(className)td.className=className;tr.append(td);};
+    add(r.id,"Request");
+    add([r.contact_name,r.phone].filter(Boolean).join(" · "),"Customer");
+    add([r.category,[r.location,r.area,r.neighborhood,r.landmark ? "Near "+r.landmark : ""].filter(Boolean).join(" · "),r.details].filter(Boolean).join(" — "),"Service & location");
+    add(dateText(r.created_at),"Date submitted");
+    const statusTd=document.createElement("td");statusTd.dataset.label="Status";
     const badge=document.createElement("span");badge.className="status-pill status-"+r.status;badge.textContent=statusNames[r.status]||r.status;statusTd.append(badge);tr.append(statusTd);
-    const assignTd=document.createElement("td");
+    const assignTd=document.createElement("td");assignTd.dataset.label="Assign provider";
     const assign=document.createElement("select");assign.setAttribute("aria-label","Assign provider for request "+r.id);
     const none=document.createElement("option");none.value="";none.textContent="Unassigned";assign.append(none);
     providers.filter(p=>p.status==="approved").forEach(p=>{const option=document.createElement("option");option.value=p.user_id;option.textContent=p.full_name+(p.business_name?" · "+p.business_name:"");option.selected=p.user_id===r.provider_id;assign.append(option);});
     assign.value=r.provider_id||"";
     assign.addEventListener("change",()=>assignProvider(r.id,assign.value,assign));
     assignTd.append(assign);tr.append(assignTd);
-    const actionTd=document.createElement("td");
+    const actionTd=document.createElement("td");actionTd.dataset.label="Update status";
     const select=document.createElement("select");select.setAttribute("aria-label","Update status for request "+r.id);
     Object.entries(statusNames).forEach(([value,label])=>{const option=document.createElement("option");option.value=value;option.textContent=label;option.selected=value===r.status;select.append(option);});
     select.addEventListener("change",()=>changeStatus(r.id,select.value,select));
     actionTd.append(select);tr.append(actionTd);
-    const pricingTd=document.createElement("td");
+    const pricingTd=document.createElement("td");pricingTd.dataset.label="Agreed price & earnings";
     const priceInput=document.createElement("input");priceInput.type="number";priceInput.min="1";priceInput.step="0.01";priceInput.placeholder="Agreed price";priceInput.value=r.agreed_job_value??"";priceInput.style.width="120px";
     const commissionInfo=document.createElement("small");commissionInfo.style.display="block";commissionInfo.textContent=r.platform_commission!=null?"MUHDORA: ₦"+Number(r.platform_commission).toLocaleString("en-NG")+" · Provider: ₦"+Number(r.provider_earnings).toLocaleString("en-NG"):"Choose an approved price band";
     const savePrice=document.createElement("button");savePrice.type="button";savePrice.className="button primary";savePrice.textContent="Set price";
@@ -114,9 +114,9 @@ function renderProviders(){
   if(!providers.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=6;td.textContent="No provider applications yet.";tr.append(td);rows.append(tr);return;}
   providers.forEach(p=>{
     const tr=document.createElement("tr");
-    const add=value=>{const td=document.createElement("td");td.textContent=value||"—";tr.append(td);};
-    add([p.full_name,p.phone].filter(Boolean).join(" · "));add(p.business_name);add((p.service_categories||[]).join(", "));add([p.city,p.state].filter(Boolean).join(", "));add(String(p.years_experience||0)+" years");
-    const td=document.createElement("td");
+    const add=(value,label)=>{const td=document.createElement("td");td.dataset.label=label;td.textContent=value||"—";tr.append(td);};
+    add([p.full_name,p.phone].filter(Boolean).join(" · "),"Applicant");add(p.business_name,"Business");add((p.service_categories||[]).join(", "),"Services");add([p.city,p.state].filter(Boolean).join(", "),"Location");add(String(p.years_experience||0)+" years","Experience");
+    const td=document.createElement("td");td.dataset.label="Review";
     const status=document.createElement("strong");status.textContent=p.status.toUpperCase();td.append(status);
     if(p.status==="pending"){
       [["approved","Approve"],["rejected","Reject"]].forEach(([value,label])=>{const b=document.createElement("button");b.type="button";b.className="button "+(value==="approved"?"primary":"secondary");b.textContent=label;b.style.margin="5px";b.addEventListener("click",()=>reviewProvider(p.user_id,value,b));td.append(b);});
