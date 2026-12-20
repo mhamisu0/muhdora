@@ -1,0 +1,6 @@
+(() => {
+const client=window.muhdoraSupabase,el=id=>document.getElementById(id);let user;
+async function init(){const {data,error}=await client.auth.getUser();user=data?.user;if(error||!user){location.replace("login.html");return;}const meta=user.user_metadata||{};el("profileName").value=meta.full_name||meta.name||"";el("profileEmail").value=user.email||"";el("profilePhone").value=meta.phone||user.phone||"";const {data:profile}=await client.from("profiles").select("account_type").eq("id",user.id).maybeSingle();el("profileType").value=profile?.account_type||meta.account_type||"customer";}
+el("profileForm").addEventListener("submit",async e=>{e.preventDefault();const b=el("saveProfile");b.disabled=true;el("profileMessage").textContent="Saving your details...";const {error}=await client.auth.updateUser({data:{...user.user_metadata,full_name:el("profileName").value.trim(),phone:el("profilePhone").value.trim()}});b.disabled=false;el("profileMessage").textContent=error?"Could not save changes: "+error.message:"Your profile details have been updated.";});
+init();
+})();
