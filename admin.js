@@ -4,26 +4,33 @@ const message = text => { el("adminMessage").textContent = text; };
 let requests = [];
 let providers = [];
 let commissionRates = [];
+let earnings = [];
 let currentAdminId = null;
 
 const statusNames = {pending:"Pending",accepted:"Accepted",in_progress:"In progress",awaiting_customer_confirmation:"Awaiting customer confirmation",completed:"Completed",cancelled:"Cancelled",declined:"Declined"};
 const dateText = value => value ? new Date(value).toLocaleString() : "—";
+
+function money(value) { return "₦"+Number(value||0).toLocaleString("en-NG",{maximumFractionDigits:2}); }
 
 function updateStats() {
   el("totalRequests").textContent = requests.length;
   el("pendingRequests").textContent = requests.filter(r=>r.status==="pending").length;
   el("progressRequests").textContent = requests.filter(r=>r.status==="in_progress").length;
   el("completedRequests").textContent = requests.filter(r=>r.status==="completed").length;
+  el("recordedJobValue").textContent = money(earnings.reduce((sum,e)=>sum+Number(e.job_value||0),0));
+  el("recordedCommission").textContent = money(earnings.reduce((sum,e)=>sum+Number(e.platform_commission||0),0));
+  el("recordedProviderEarnings").textContent = money(earnings.reduce((sum,e)=>sum+Number(e.provider_net||0),0));
 }
 
 function renderRequests() {
   const filter = el("statusFilter").value;
+  const query = (el("requestSearch")?.value||"").trim().toLowerCase();
   const rows = el("requestRows");
   rows.replaceChildren();
-  const shown = requests.filter(r=>filter==="all" || r.status===filter);
+  const shown = requests.filter(r=> (filter==="all" || r.status===filter) && (!query || [r.id,r.contact_name,r.phone,r.category,r.location,r.area,r.neighborhood,r.landmark,r.details].some(v=>String(v||"").toLowerCase().includes(query))));
   if (!shown.length) {
     const tr=document.createElement("tr"), td=document.createElement("td");
-    td.colSpan=7; td.textContent="No requests match this filter."; tr.append(td); rows.append(tr); return;
+    td.colSpan=8; td.textContent="No requests match this search and filter."; tr.append(td); rows.append(tr); return;
   }
   shown.forEach(r=>{
     const tr=document.createElement("tr");
@@ -59,6 +66,9 @@ async function loadRequests() {
   const {data,error}=await client.from("service_requests").select("*").order("created_at",{ascending:false});
   if(error){console.error(error);message("Could not load requests: "+error.message);return;}
   requests=data||[];
+  const {data:earningData,error:earningError}=await client.from("provider_earnings").select("job_value,platform_commission,provider_net,status");
+  if(earningError){message("Requests loaded, but earnings summary could not be loaded: "+earningError.message);return;}
+  earnings=earningData||[];
   const {data:rateData,error:rateError}=await client.from("commission_rates").select("job_value,min_job_value,max_job_value,commission_amount,commission_percent").eq("active",true).order("min_job_value");
   if(rateError){message("Requests loaded, but commission rates could not be loaded: "+rateError.message);return;}
   commissionRates=rateData||[];
@@ -143,5 +153,6 @@ async function start() {
 }
 el("refreshRequests").addEventListener("click",loadRequests);
 el("statusFilter").addEventListener("change",renderRequests);
+el("requestSearch").addEventListener("input",renderRequests);
 el("adminSignOut").addEventListener("click",async e=>{e.preventDefault();await client?.auth.signOut();location.replace("login.html");});
 start();
