@@ -41,6 +41,19 @@
   <div class="portal-drawer-footer"><a href="profile.html" data-menu-link><span>◎</span>Profile details</a><a href="notifications-page.html" data-menu-link><span>♧</span>Notifications</a><a href="#" id="signOutLink"><span>↪</span>Logout</a></div>
 </aside>
 <main id="memberContent" hidden>
+  <section class="customer-dashboard customer-requests-panel" id="customerDashboard" hidden>
+    <div class="section-heading"><div><span class="eyebrow">YOUR ACCOUNT</span><h2>My service requests</h2></div><button class="button secondary" id="refreshCustomerRequests" type="button">Refresh requests</button></div>
+    <p id="customerDashboardMessage" class="customer-dashboard-message" role="status">Loading your requests...</p>
+    <div class="customer-overview" aria-label="Service request summary">
+      <article class="customer-overview-card"><span>Total requests</span><strong id="customerTotalCount">0</strong><small>All your requests</small></article>
+      <article class="customer-overview-card"><span>In progress</span><strong id="customerActiveCount">0</strong><small>Accepted or underway</small></article>
+      <article class="customer-overview-card"><span>Needs your attention</span><strong id="customerAttentionCount">0</strong><small>Review completed work</small></article>
+      <article class="customer-overview-card"><span>Completed</span><strong id="customerCompletedCount">0</strong><small>Successfully finished</small></article>
+    </div>
+    <div class="customer-list-heading"><h3>Recent service requests</h3><span>Latest first</span></div>
+    <div id="customerRequestList" class="customer-request-list"></div>
+  </section>
+
   <section class="hero">
     <div class="hero-copy">
       <span class="eyebrow">YOUR EVERYDAY SERVICE MARKETPLACE</span>
@@ -88,18 +101,7 @@
     <h3 class="wallet-history-title">Recent wallet transactions</h3><div id="walletTransactions" class="wallet-transactions"></div>
   </section>
 
-  <section class="customer-dashboard customer-requests-panel" id="customerDashboard" hidden>
-    <div class="section-heading"><div><span class="eyebrow">YOUR ACCOUNT</span><h2>My service requests</h2></div><button class="button secondary" id="refreshCustomerRequests" type="button">Refresh requests</button></div>
-    <p id="customerDashboardMessage" class="customer-dashboard-message" role="status">Loading your requests...</p>
-    <div class="customer-overview" aria-label="Service request summary">
-      <article class="customer-overview-card"><span>Total requests</span><strong id="customerTotalCount">0</strong><small>All your requests</small></article>
-      <article class="customer-overview-card"><span>In progress</span><strong id="customerActiveCount">0</strong><small>Accepted or underway</small></article>
-      <article class="customer-overview-card"><span>Needs your attention</span><strong id="customerAttentionCount">0</strong><small>Review completed work</small></article>
-      <article class="customer-overview-card"><span>Completed</span><strong id="customerCompletedCount">0</strong><small>Successfully finished</small></article>
-    </div>
-    <div class="customer-list-heading"><h3>Recent service requests</h3><span>Latest first</span></div>
-    <div id="customerRequestList" class="customer-request-list"></div>
-  </section>
+
 
   <section class="section steps" id="how" hidden><span class="eyebrow">SIMPLE BY DESIGN</span><h2>How MUHDORA will work</h2><div class="step-grid">
     <article><span>01</span><h3>Tell us what you need</h3><p>Choose a service, describe the job and share your location.</p></article>
