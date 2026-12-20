@@ -1,7 +1,19 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1f33"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css?v=portals2"><title>Provider Dashboard | MUHDORA</title></head>
 <body class="admin-page">
-<header class="topbar"><a class="brand" href="./"><span class="brand-mark">M</span><span>MUHDORA<small>SERVICE PROVIDER PORTAL</small></span></a><div class="account-nav"><a href="./">Marketplace</a><a href="#" id="providerSignOut">Sign out</a></div></header>
+<header class="topbar"><a class="brand" href="./"><span class="brand-mark">M</span><span>MUHDORA<small>SERVICE PROVIDER PORTAL</small></span></a><div class="account-nav"><a href="./">Marketplace</a><button class="portal-menu-toggle" id="portalMenuOpen" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="portalDrawer"><span></span><span></span><span></span></button></div></header>
+<div class="portal-menu-backdrop" id="portalMenuBackdrop" hidden></div>
+<aside class="portal-drawer" id="portalDrawer" aria-label="Provider account navigation" aria-hidden="true">
+  <div class="portal-drawer-head"><a class="brand" href="./"><span class="brand-mark">M</span><span>MUHDORA<small>SERVICE PROVIDER PORTAL</small></span></a><button class="portal-menu-close" id="portalMenuClose" type="button" aria-label="Close menu">×</button></div>
+  <div class="portal-user"><span class="portal-user-avatar" id="portalUserAvatar">M</span><div><strong id="portalUserName">Service provider</strong><small id="portalUserEmail">Signed-in account</small></div></div>
+  <nav class="portal-drawer-links" aria-label="Provider menu">
+    <a href="#providerJobs" data-menu-link><span>⌂</span>Dashboard / Home</a>
+    <a href="#providerJobs" data-menu-link><span>▤</span>My assigned jobs</a>
+    <a href="#providerApplication" data-menu-link><span>＋</span>Provider application</a>
+    <a href="./" data-menu-link><span>◇</span>Marketplace</a>
+  </nav>
+  <div class="portal-drawer-footer"><a href="#providerApplication" data-menu-link><span>◎</span>Profile details</a><a href="#providerPending" data-menu-link><span>⚙</span>Account settings</a><a href="#" id="providerSignOut"><span>↪</span>Logout</a></div>
+</aside>
 <main class="admin-wrap">
 <section class="admin-heading"><div><span class="eyebrow">FOR SERVICE PROFESSIONALS</span><h1>Provider dashboard</h1><p>Apply to join MUHDORA or manage jobs assigned to you.</p></div><button class="button secondary" id="providerRefresh" type="button">Refresh</button></section>
 <p id="providerMessage" class="admin-message" role="status">Checking your account…</p>
@@ -26,6 +38,6 @@
 <div id="providerJobList" class="provider-job-list"></div>
 </section>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script src="supabase.js"></script><script src="provider.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script src="supabase.js"></script><script src="provider.js"></script><script src="portal-menu.js"></script>
 <script src="notifications.js"></script>
 </body></html>
