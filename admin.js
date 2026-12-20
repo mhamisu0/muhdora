@@ -155,7 +155,7 @@ async function loadLiveLocations(){
  row.append(h,p,meta);
  if(loc.latitude!=null){const map=document.createElement("a");map.href="https://www.google.com/maps?q="+loc.latitude+","+loc.longitude;map.target="_blank";map.rel="noopener";map.textContent="Open map";row.append(map);}
  const b=document.createElement("button");b.type="button";b.className="button "+(loc.admin_forwarded?"secondary":"primary");b.textContent=loc.admin_forwarded?"Stop provider access":"Forward to assigned provider";
- b.disabled=!loc.provider_id||loc.latitude==null;b.addEventListener("click",async()=>{b.disabled=true;const {error}=await client.from("request_live_locations").update({admin_forwarded:!loc.admin_forwarded}).eq("request_id",loc.request_id);if(error){message("Could not update provider access: "+error.message);b.disabled=false;return;}message(loc.admin_forwarded?"Provider access stopped.":"Live location forwarded to assigned provider.");loadLiveLocations();});
+ b.disabled=!loc.provider_id||loc.latitude==null;b.addEventListener("click",async()=>{b.disabled=true;const {data,error}=await client.rpc("admin_set_live_location_forwarding",{p_request_id:loc.request_id,p_forward:!loc.admin_forwarded});if(error){message("Could not update provider access: "+error.message);b.disabled=false;return;}if(data!==true){message("No active shared location was found to update. Refresh and try again.");b.disabled=false;return;}message(loc.admin_forwarded?"Provider access stopped.":"Live location forwarded to assigned provider.");loadLiveLocations();});
  row.append(b);host.append(row);});
 }
 
