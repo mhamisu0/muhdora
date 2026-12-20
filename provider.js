@@ -4,6 +4,8 @@ let currentUser = null;
 let providerProfile = null;
 let jobs = [];
 let earnings = [];
+let jobSearch = "";
+let jobFilter = "all";
 const statusLabels = {pending:"Awaiting response",accepted:"Accepted",in_progress:"In progress",awaiting_customer_confirmation:"Awaiting customer confirmation",completed:"Completed",cancelled:"Cancelled",declined:"Declined"};
 const safeText = value => value == null || value === "" ? "—" : String(value);
 
@@ -43,7 +45,7 @@ async function submitProviderApplication(event){
 }
 
 async function loadJobs(){
-  const {data,error}=await client.from("service_requests").select("id,category,location,area,neighborhood,landmark,details,preferred_date,contact_name,phone,status,created_at,agreed_job_value,platform_commission,provider_earnings").eq("provider_id",currentUser.id).order("created_at",{ascending:false});
+  const {data,error}=await client.from("service_requests").select("id,category,location,area,neighborhood,landmark,details,preferred_date,contact_name,phone,status,created_at,agreed_job_value,platform_commission,provider_earnings,provider_arrived_at,provider_arrival_location,provider_arrival_note").eq("provider_id",currentUser.id).order("created_at",{ascending:false});
   if(error){el("providerMessage").textContent="Could not load assigned jobs: "+error.message;return;}
   jobs=data||[];
   const {data:earningData,error:earningError}=await client.from("provider_earnings").select("request_id,job_value,platform_commission,provider_net,earned_at").eq("provider_id",currentUser.id).eq("status","earned").order("earned_at",{ascending:false});
@@ -60,7 +62,12 @@ async function loadJobs(){
 function renderJobs(){
   const list=el("providerJobList");list.replaceChildren();
   if(!jobs.length){const p=document.createElement("p");p.className="provider-empty";p.textContent="No jobs have been assigned to you yet. Check back later.";list.append(p);return;}
-  jobs.forEach(job=>{
+  const filtered=jobs.filter(job=>{
+    const haystack=[job.id,job.category,job.location,job.area,job.neighborhood,job.landmark,job.details,job.contact_name].filter(Boolean).join(" ").toLowerCase();
+    return (jobFilter==="all"||job.status===jobFilter)&&(!jobSearch||haystack.includes(jobSearch));
+  });
+  if(!filtered.length){const p=document.createElement("p");p.className="provider-empty";p.textContent=jobs.length?"No assigned jobs match your search or filter.":"No jobs have been assigned to you yet. Check back later.";list.append(p);return;}
+  filtered.forEach(job=>{
     const card=document.createElement("article");card.className="provider-job-card";
     const heading=document.createElement("div");heading.className="provider-job-heading";
     const title=document.createElement("h3");title.textContent=job.category||"Service request";
@@ -88,6 +95,8 @@ async function updateJob(id,status,button){
   await loadJobs();
 }
 el("providerForm").addEventListener("submit",submitProviderApplication);
+el("providerJobSearch")?.addEventListener("input",event=>{jobSearch=event.target.value.trim().toLowerCase();renderJobs();});
+el("providerJobFilter")?.addEventListener("change",event=>{jobFilter=event.target.value;renderJobs();});
 el("providerRefresh").addEventListener("click",loadProvider);
 el("providerSignOut").addEventListener("click",async event=>{event.preventDefault();await client.auth.signOut();location.replace("login.html");});
 if(client){loadProvider();setInterval(()=>{if(!document.hidden)loadProvider();},20000);window.addEventListener("focus",()=>{if(!document.hidden)loadProvider();});}else el("providerMessage").textContent="Secure connection unavailable. Please try again later.";
