@@ -1,40 +1,8 @@
-
 (() => {
-  const client = window.muhdoraSupabase;
-  if (!client) return;
-  const el = id => document.getElementById(id);
-  async function init() {
-    const {data:{session},error} = await client.auth.getSession();
-    if (error || !session) return;
-    const host = document.querySelector("main");
-    if (!host) return;
-    const panel = document.createElement("section");
-    panel.className = "provider-status-card";
-    panel.id = "muhdoraNotifications";
-    panel.innerHTML = '<span class="eyebrow">ACCOUNT UPDATES</span><h2>Notifications <span id="muhdoraUnreadCount"></span></h2><div id="muhdoraNotificationList" aria-live="polite">Loading notifications...</div>';
-    host.prepend(panel);
-    async function refresh() {
-      const {data,error} = await client.from("notifications").select("id,title,message,created_at,read_at").eq("user_id",session.user.id).order("created_at",{ascending:false}).limit(30);
-      const list=el("muhdoraNotificationList"); if(!list)return;
-      list.replaceChildren();
-      if(error){list.textContent="Notifications are temporarily unavailable.";return;}
-      const unread=(data||[]).filter(n=>!n.read_at).length;
-      el("muhdoraUnreadCount").textContent=unread ? "(" + unread + " unread)" : "";
-      if(!data?.length){list.textContent="No notifications yet. Updates about your service activity will appear here.";return;}
-      data.forEach(n=>{
-        const card=document.createElement("article");card.className="provider-job-card";
-        const title=document.createElement("strong");title.textContent=n.title;
-        const body=document.createElement("p");body.textContent=n.message;
-        const time=document.createElement("small");time.textContent=new Date(n.created_at).toLocaleString();
-        card.append(title,body,time);
-        if(!n.read_at){const button=document.createElement("button");button.type="button";button.className="button secondary";button.textContent="Mark as read";button.addEventListener("click",async()=>{button.disabled=true;await client.from("notifications").update({read_at:new Date().toISOString()}).eq("id",n.id).eq("user_id",session.user.id);refresh();});card.append(button);}
-        list.append(card);
-      });
-    }
-    await refresh();
-    client.channel("notifications-"+session.user.id).on("postgres_changes",{event:"INSERT",schema:"public",table:"notifications",filter:"user_id=eq."+session.user.id},refresh).subscribe();
-    setInterval(()=>{if(!document.hidden)refresh();},30000);
-    window.addEventListener("focus",()=>{if(!document.hidden)refresh();});
-  }
-  init();
+const client=window.muhdoraSupabase;if(!client)return;
+async function init(){const {data:{session},error}=await client.auth.getSession();if(error||!session)return;const host=document.querySelector("main");if(!host)return;
+let banner=document.getElementById("muhdoraNotifications");if(!banner){banner=document.createElement("aside");banner.id="muhdoraNotifications";banner.className="notification-banner";banner.hidden=true;host.prepend(banner);}
+async function refresh(){const {data,error}=await client.from("notifications").select("id,title,message,created_at,read_at").eq("user_id",session.user.id).order("created_at",{ascending:false}).limit(5);if(error)return;const items=data||[];banner.hidden=!items.length;if(!items.length)return;const unread=items.filter(n=>!n.read_at);banner.replaceChildren();const head=document.createElement("div");head.className="notification-banner-head";const title=document.createElement("strong");title.textContent="Service notifications";const count=document.createElement("span");count.textContent=unread.length?unread.length+" new":"";head.append(title,count);banner.append(head);items.slice(0,2).forEach(n=>{const row=document.createElement("div");row.className="notification-banner-item";const h=document.createElement("b");h.textContent=n.title;const p=document.createElement("p");p.textContent=n.message;row.append(h,p);if(!n.read_at){const b=document.createElement("button");b.type="button";b.textContent="Mark read";b.className="button secondary";b.addEventListener("click",async()=>{b.disabled=true;await client.from("notifications").update({read_at:new Date().toISOString()}).eq("id",n.id).eq("user_id",session.user.id);refresh();});row.append(b);}banner.append(row);});const more=document.createElement("a");more.href="notifications-page.html";more.textContent="View all notifications →";banner.append(more);}
+await refresh();client.channel("notifications-"+session.user.id).on("postgres_changes",{event:"INSERT",schema:"public",table:"notifications",filter:"user_id=eq."+session.user.id},refresh).subscribe();setInterval(()=>{if(!document.hidden)refresh();},30000);}
+init();
 })();
