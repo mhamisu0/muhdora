@@ -1,0 +1,7 @@
+(() => {
+const client=window.muhdoraSupabase,el=id=>document.getElementById(id);
+async function requireUser(){const {data,error}=await client.auth.getUser();if(error||!data?.user){location.replace("login.html");return false;}return true;}
+el("passwordForm").addEventListener("submit",async event=>{event.preventDefault();const password=el("newPassword").value,confirm=el("confirmPassword").value,msg=el("passwordMessage"),button=el("savePassword");if(password.length<8){msg.textContent="Use at least 8 characters.";return;}if(password!==confirm){msg.textContent="The passwords do not match.";return;}button.disabled=true;msg.textContent="Updating your password…";const {error}=await client.auth.updateUser({password});button.disabled=false;if(error){msg.textContent="Could not update password: "+error.message;return;}el("passwordForm").reset();msg.textContent="Password updated successfully.";} );
+el("signOutAll").addEventListener("click",async()=>{const button=el("signOutAll"),msg=el("sessionMessage");if(!confirm("Sign out of all MUHDORA sessions, including this device?"))return;button.disabled=true;msg.textContent="Signing out…";const {error}=await client.auth.signOut({scope:"global"});button.disabled=false;if(error){msg.textContent="Could not sign out all sessions: "+error.message;return;}location.replace("login.html");});
+requireUser();
+})();
