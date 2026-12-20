@@ -132,3 +132,56 @@
  .admin-table td[data-label="Review"]{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
  .admin-table td[data-label="Review"]:before{width:100%}
 }
+
+/* Unified customer and provider portal design */
+.customer-dashboard,.provider-jobs-panel{background:#f5f8f9}
+.customer-dashboard{padding:58px max(6vw,24px)}
+.customer-dashboard>.section-heading{padding:24px 26px;margin:0 0 20px;background:linear-gradient(120deg,#0b1f33,#123b4a);border-radius:17px;color:#fff;box-shadow:0 10px 26px rgba(11,31,51,.1)}
+.customer-dashboard>.section-heading h2{color:#fff;margin:8px 0}.customer-dashboard>.section-heading .eyebrow{color:#8ed5c7}
+.customer-dashboard>.section-heading .button{border-color:#ffffff55;background:#ffffff;color:#0b1f33}
+.customer-dashboard-message{padding:12px 15px;background:#e8f4f1;border:1px solid #cde8df;border-radius:10px}
+.customer-overview{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:18px 0 28px}
+.customer-overview-card{position:relative;background:#fff;border:1px solid #e4eaed;border-radius:14px;padding:19px 18px;box-shadow:0 4px 15px rgba(11,31,51,.035)}
+.customer-overview-card:before{content:"";position:absolute;left:0;top:15px;bottom:15px;width:3px;border-radius:4px;background:#0d8178}
+.customer-overview-card:nth-child(2):before{background:#4d87bd}.customer-overview-card:nth-child(3):before{background:#d49a35}.customer-overview-card:nth-child(4):before{background:#299565}
+.customer-overview-card span,.customer-overview-card strong,.customer-overview-card small{display:block}
+.customer-overview-card span{font-size:12px;font-weight:700;color:#647486}.customer-overview-card strong{font:800 29px Manrope;color:#0b1f33;margin:8px 0 4px}.customer-overview-card small{font-size:11px;color:#83909c}
+.customer-list-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px}
+.customer-list-heading h3{font:800 21px Manrope;margin:0}.customer-list-heading span{font-size:11px;color:#788795}
+.customer-request-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.customer-request-list>.provider-job-card,.customer-request-list>article{border:1px solid #e4eaed;border-radius:14px;box-shadow:0 4px 15px rgba(11,31,51,.035);padding:20px;background:#fff}
+.provider-jobs-panel{margin-top:25px;padding:26px;background:#f5f8f9;border:1px solid #e6ecef;border-radius:18px}
+.provider-jobs-panel>.admin-list-head h2{font-size:23px}
+.provider-jobs-panel .admin-stats{margin:18px 0 24px}
+.provider-jobs-panel .admin-stats article{border-radius:14px;box-shadow:0 4px 15px rgba(11,31,51,.035)}
+.provider-job-tools{grid-template-columns:minmax(0,1fr) minmax(210px,.38fr);gap:12px;margin:0 0 18px}
+.provider-job-tools label{color:#405267}.provider-job-tools input,.provider-job-tools select{min-height:46px;border:1px solid #dce4e8;border-radius:10px;background:#fff;padding:12px 14px}
+.provider-job-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.provider-job-card{border:1px solid #e4eaed;border-radius:14px;padding:20px;box-shadow:0 4px 15px rgba(11,31,51,.035);transition:transform .18s ease,box-shadow .18s ease}
+.provider-job-card:hover{transform:translateY(-2px);box-shadow:0 9px 22px rgba(11,31,51,.07)}
+.provider-job-heading h3{font-size:18px;line-height:1.35}
+.provider-job-meta{font-size:12px;line-height:1.7}
+.provider-job-actions{padding-top:13px;border-top:1px solid #edf1f3}
+.provider-job-actions .button{border-radius:9px}
+@media(max-width:800px){.customer-overview{grid-template-columns:repeat(2,minmax(0,1fr))}.provider-job-list{grid-template-columns:1fr}}
+@media(max-width:600px){
+ .customer-dashboard{padding:30px 14px}
+ .customer-dashboard>.section-heading{padding:20px 16px;border-radius:14px;gap:13px}
+ .customer-dashboard>.section-heading h2{font-size:24px}
+ .customer-dashboard>.section-heading .button{width:100%}
+ .customer-overview{gap:9px;margin:14px 0 22px}
+ .customer-overview-card{padding:14px 11px 14px 15px;border-radius:12px;min-height:91px}
+ .customer-overview-card span{font-size:10px;line-height:1.35}.customer-overview-card strong{font-size:23px;margin:7px 0 3px}.customer-overview-card small{font-size:10px}
+ .customer-list-heading h3{font-size:18px}.customer-request-list{grid-template-columns:1fr;gap:11px}
+ .customer-request-list>.provider-job-card,.customer-request-list>article{padding:16px}
+ .provider-jobs-panel{padding:16px 12px;margin-top:18px;border-radius:15px}
+ .provider-jobs-panel .admin-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .provider-jobs-panel .admin-stats article{padding:14px 12px 14px 16px;min-height:85px}
+ .provider-jobs-panel .admin-stats span{font-size:10px;line-height:1.35}
+ .provider-jobs-panel .admin-stats strong{font-size:clamp(18px,5vw,23px)}
+ .provider-job-tools{grid-template-columns:1fr;gap:10px}
+ .provider-job-card{padding:16px;border-radius:13px}
+ .provider-job-heading{gap:9px}
+ .provider-job-actions{gap:8px}
+ .provider-job-actions .button{min-width:calc(50% - 4px);padding:12px 10px;font-size:12px}
+}
