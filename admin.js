@@ -154,5 +154,5 @@ async function start() {
 el("refreshRequests").addEventListener("click",loadRequests);
 el("statusFilter").addEventListener("change",renderRequests);
 el("requestSearch").addEventListener("input",renderRequests);
-el("adminSignOut").addEventListener("click",async e=>{e.preventDefault();await client?.auth.signOut();location.replace("admin-login.html");});
+el("adminSignOut").addEventListener("click",async e=>{e.preventDefault();const target=new URL("admin-login.html?logged_out=1",window.location.href);try{if(client){const {error}=await client.auth.signOut({scope:"local"});if(error)console.error("Administrator sign-out error:",error);}}catch(error){console.error("Administrator sign-out error:",error);}window.location.assign(target.href);});
 start();
