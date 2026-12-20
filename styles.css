@@ -85,3 +85,50 @@
 
 /* Mobile admin tables become readable stacked records instead of squeezed columns. */
 @media(max-width:700px){.admin-wrap{width:calc(100% - 24px)}.admin-table-wrap{overflow:visible;border:0;background:transparent}.admin-table{min-width:0;width:100%;display:block;border-collapse:separate}.admin-table thead{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}.admin-table tbody{display:grid;gap:14px}.admin-table tbody tr{display:block;background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px 14px;box-shadow:0 3px 12px rgba(11,31,51,.04)}.admin-table tbody td{display:grid;grid-template-columns:minmax(105px,36%) minmax(0,1fr);gap:12px;align-items:start;max-width:none;width:auto;padding:12px 0;border-bottom:1px solid #edf1f3;font-size:13px;line-height:1.45;overflow-wrap:anywhere}.admin-table tbody td:last-child{border-bottom:0}.admin-table tbody td:before{content:attr(data-label);font-size:10px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#657587}.admin-table tbody td[colspan]:before{content:none}.admin-table tbody td[colspan]{display:block}.admin-table select,.admin-table input{max-width:100%;min-width:0;width:100%!important;box-sizing:border-box}.admin-table .button{max-width:100%;white-space:normal}.admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-stats article{min-width:0}.admin-stats strong{font-size:clamp(18px,5vw,24px)}}
+
+/* MUHDORA admin visual refinement */
+.admin-page .topbar{position:sticky;top:0;z-index:20;box-shadow:0 4px 18px rgba(11,31,51,.06)}
+.admin-wrap{width:min(1280px,calc(100% - 48px));margin:34px auto 88px}
+.admin-heading{padding:26px 28px;background:linear-gradient(120deg,#0b1f33,#123b4a);border-radius:18px;color:#fff;box-shadow:0 12px 30px rgba(11,31,51,.12)}
+.admin-heading .eyebrow{color:#8ed5c7}.admin-heading h1{color:#fff;margin:8px 0;font-size:clamp(28px,4vw,42px)}.admin-heading p{color:#d5e3e8}.admin-heading .button{flex:0 0 auto}
+.admin-message{border:1px solid #cde8df;box-shadow:0 3px 12px rgba(11,31,51,.03)}
+.admin-stats{gap:12px;margin:22px 0 28px}
+.admin-stats article{position:relative;min-height:100px;padding:18px 20px;border-radius:14px;box-shadow:0 4px 16px rgba(11,31,51,.035);transition:transform .18s ease,box-shadow .18s ease}
+.admin-stats article:before{content:"";position:absolute;left:0;top:16px;bottom:16px;width:3px;border-radius:4px;background:#0d8178}
+.admin-stats article:nth-child(2):before{background:#d49a35}.admin-stats article:nth-child(3):before{background:#4d87bd}.admin-stats article:nth-child(4):before{background:#299565}
+.admin-stats article:nth-child(n+5):before{background:#c49b43}
+.admin-stats span{font-size:12px;font-weight:700;letter-spacing:.01em}.admin-stats strong{font-size:clamp(20px,2vw,28px);line-height:1.2}
+.admin-section-card{margin-top:32px;padding:24px;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 6px 22px rgba(11,31,51,.045)}
+.admin-list-head{align-items:center;margin:0 0 18px}.admin-list-head h2{font-size:22px}.admin-list-head p{font-size:13px;line-height:1.5}
+.admin-filters{gap:10px}.admin-filters label{color:#405267}.admin-filters input,.admin-filters select{min-height:44px;border:1px solid #dce4e8;border-radius:10px;background:#fbfcfd;font:14px "DM Sans";padding:11px 13px}.admin-filters input:focus,.admin-filters select:focus,.admin-table select:focus,.admin-table input:focus{outline:3px solid rgba(13,129,120,.13);border-color:#0d8178}
+.admin-table-wrap{border:1px solid #e7edf0;border-radius:13px;box-shadow:0 2px 8px rgba(11,31,51,.025)}
+.admin-table{min-width:1050px}.admin-table th{padding:15px 13px;background:#f2f6f7;color:#526477}.admin-table td{padding:16px 13px;line-height:1.5}.admin-table tbody tr:hover{background:#f8fbfa}.admin-table select,.admin-table input{border:1px solid #dce4e8;border-radius:8px;min-height:40px}.admin-table .button{border-radius:8px;min-height:38px}
+.admin-table td[data-label="Request"]{font-weight:700;color:#0b625c;font-variant-numeric:tabular-nums}
+.status-pill{padding:7px 11px;font-size:11px}
+#providerAdminSection{scroll-margin-top:90px}
+@media(max-width:700px){
+ .admin-wrap{width:calc(100% - 24px);margin:18px auto 56px}
+ .admin-heading{padding:22px 18px;border-radius:15px;gap:16px}
+ .admin-heading h1{font-size:29px}.admin-heading p{font-size:13px;line-height:1.5}
+ .admin-stats{gap:9px;margin:16px 0 20px}
+ .admin-stats article{min-height:88px;padding:14px 12px 14px 16px;border-radius:12px}
+ .admin-stats span{font-size:10px;line-height:1.35}.admin-stats strong{font-size:clamp(17px,5vw,22px);margin-top:7px}
+ .admin-section-card{margin-top:22px;padding:16px 12px;border-radius:15px}
+ .admin-list-head{gap:13px;margin-bottom:14px}.admin-list-head h2{font-size:20px}.admin-list-head p{font-size:12px}
+ .admin-filters{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:9px}
+ .admin-filters label:first-child{grid-column:1/-1}
+ .admin-filters input,.admin-filters select{width:100%;min-width:0;box-sizing:border-box;font-size:13px}
+ .admin-table-wrap{border:0;box-shadow:none;background:transparent}
+ .admin-table tbody{gap:12px}
+ .admin-table tbody tr{padding:7px 13px;border-color:#e4eaed;border-radius:13px;box-shadow:0 4px 14px rgba(11,31,51,.045)}
+ .admin-table tbody td{grid-template-columns: minmax(92px,32%) minmax(0,1fr);gap:9px;padding:11px 0;font-size:12px;line-height:1.45}
+ .admin-table tbody td:before{font-size:9px;letter-spacing:.035em;line-height:1.5}
+ .admin-table td[data-label="Request"]{font-size:11px}
+ .admin-table select,.admin-table input{min-height:42px;font-size:12px;padding:9px}
+ .admin-table td[data-label="Agreed price & earnings"]{display:flex;flex-direction:column;align-items:stretch;gap:8px}
+ .admin-table td[data-label="Agreed price & earnings"]:before{align-self:flex-start}
+ .admin-table td[data-label="Agreed price & earnings"] input{width:100%!important}
+ .admin-table td[data-label="Agreed price & earnings"] small{line-height:1.5}
+ .admin-table td[data-label="Review"]{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+ .admin-table td[data-label="Review"]:before{width:100%}
+}
