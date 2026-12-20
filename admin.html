@@ -16,8 +16,11 @@
 <article><span>Pending</span><strong id="pendingRequests">0</strong></article>
 <article><span>In progress</span><strong id="progressRequests">0</strong></article>
 <article><span>Completed</span><strong id="completedRequests">0</strong></article>
+<article><span>Recorded job value</span><strong id="recordedJobValue">₦0</strong></article>
+<article><span>MUHDORA commission</span><strong id="recordedCommission">₦0</strong></article>
+<article><span>Provider earnings</span><strong id="recordedProviderEarnings">₦0</strong></article>
 </div>
-<div class="admin-list-head"><div><h2>Service requests</h2><p>Newest requests appear first. Assign jobs to approved providers.</p></div><label>Filter<select id="statusFilter"><option value="all">All statuses</option><option value="pending">Pending</option><option value="in_progress">In progress</option><option value="awaiting_customer_confirmation">Awaiting customer confirmation</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select></label></div>
+<div class="admin-list-head"><div><h2>Service requests</h2><p>Search requests, review prices and manage approved providers.</p></div><div class="admin-filters"><label>Search<input id="requestSearch" type="search" placeholder="Reference, customer, service, location…"></label><label>Status<select id="statusFilter"><option value="all">All statuses</option><option value="pending">Pending</option><option value="in_progress">In progress</option><option value="awaiting_customer_confirmation">Awaiting customer confirmation</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option><option value="declined">Declined</option><option value="accepted">Accepted</option></select></label></div></div>
 <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Request</th><th>Customer</th><th>Service & location</th><th>Date submitted</th><th>Status</th><th>Assign provider</th><th>Update</th><th>Agreed price & earnings</th></tr></thead><tbody id="requestRows"><tr><td colspan="8">Loading requests…</td></tr></tbody></table></div>
 </section>
 <section id="providerAdminSection" hidden class="provider-admin-section">
