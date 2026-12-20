@@ -14,7 +14,7 @@
 <header class="topbar">
   <a class="brand" href="./" aria-label="MUHDORA home"><span class="brand-mark">M</span><span>MUHDORA<small>EVERY SERVICE. ONE PLACE.</small></span></a>
   <nav id="mainNav" hidden><a href="#walletPanel">My wallet</a><a href="#customerDashboard">My requests</a><a href="#services">Explore services</a><a href="#how">How it works</a></nav>
-  <div class="account-nav" id="accountNav"><a id="signInLink" href="login.html">Sign in</a><a class="nav-cta" id="signUpLink" href="signup.html">Create account</a><a id="signOutLink" href="#" hidden>Sign out</a></div>
+  <div class="account-nav" id="accountNav"><a id="signInLink" href="login.html">Sign in</a><a class="nav-cta" id="signUpLink" href="signup.html">Create account</a><button class="portal-menu-toggle" id="portalMenuOpen" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="portalDrawer" hidden><span></span><span></span><span></span></button></div>
 </header>
 <section id="guestLanding" class="guest-landing">
   <img class="guest-poster" src="https://37364d9b-557a-4343-8149-d943656f7db6.sandbox.floot.app/_cdn/static/cad18d60-32c0-40aa-9897-5380f94b6c8a-muhdora-team-poster.png" alt="MUHDORA team of Nigerian service professionals wearing branded uniforms" fetchpriority="high">
@@ -28,6 +28,18 @@
     </div>
   </div>
 </section>
+<div class="portal-menu-backdrop" id="portalMenuBackdrop" hidden></div>
+<aside class="portal-drawer" id="portalDrawer" aria-label="Account navigation" aria-hidden="true">
+  <div class="portal-drawer-head"><a class="brand" href="./"><span class="brand-mark">M</span><span>MUHDORA<small>EVERY SERVICE. ONE PLACE.</small></span></a><button class="portal-menu-close" id="portalMenuClose" type="button" aria-label="Close menu">×</button></div>
+  <div class="portal-user"><span class="portal-user-avatar" id="portalUserAvatar">M</span><div><strong id="portalUserName">My account</strong><small id="portalUserEmail">Signed-in account</small></div></div>
+  <nav class="portal-drawer-links" aria-label="Main menu">
+    <a href="#customerDashboard" data-menu-link><span>⌂</span>Dashboard / Home</a>
+    <a href="#customerDashboard" data-menu-link><span>▤</span>My service requests</a>
+    <a href="#walletPanel" data-menu-link><span>₦</span>Fund wallet</a>
+    <a href="#services" data-menu-link><span>◇</span>Explore services</a>
+  </nav>
+  <div class="portal-drawer-footer"><a href="account.html"><span>◎</span>Profile details</a><a href="account.html"><span>⚙</span>Account settings</a><a href="#" id="signOutLink"><span>↪</span>Logout</a></div>
+</aside>
 <main id="memberContent" hidden>
   <section class="hero">
     <div class="hero-copy">
@@ -100,7 +112,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="supabase.js"></script>
-<script src="app.js"></script>
+<script src="app.js"></script><script src="portal-menu.js"></script>
   
 <script src="notifications.js"></script>\n<script src="wallet.js"></script>
 </body>
