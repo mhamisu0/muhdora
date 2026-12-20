@@ -262,3 +262,53 @@ body.portal-menu-visible{overflow:hidden}
 .settings-links{display:grid;margin:18px 0 0 56px}.settings-links a{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:14px 0;border-top:1px solid #edf1f3}.settings-links b,.settings-links small{display:block}.settings-links b{font-size:13px;color:var(--ink)}.settings-links small{font-size:11px;color:var(--muted);margin-top:4px}.settings-links strong{font-size:24px;color:var(--teal)}
 .settings-danger{border-color:#f0dddd}.settings-danger .settings-icon{background:#fff0f0;color:#a3323b}.settings-danger .button{margin:18px 0 0 56px}.settings-footnote{font-size:11px;line-height:1.6;color:var(--muted);padding:4px 3px}
 @media(max-width:600px){.settings-card{padding:18px}.settings-card-heading h2{font-size:17px}.settings-links{margin-left:0}.settings-danger .button{margin-left:0;width:100%}}
+
+
+/* Global responsive fit: prevent page-wide horizontal drift and mobile zoom-like overflow */
+html{width:100%;max-width:100%;overflow-x:clip;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{width:100%;max-width:100%;min-width:0;overflow-x:clip}
+*,*::before,*::after{min-width:0}
+img,video,iframe,canvas,svg{max-width:100%}
+input,select,textarea,button{max-width:100%;font:inherit}
+input,select,textarea{font-size:16px}
+main,header,section,footer,article,aside,form{min-width:0}
+p,h1,h2,h3,h4,small,strong,a,label,span{overflow-wrap:anywhere}
+table{max-width:100%}
+.admin-table-wrap,.table-wrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.customer-request-list,.provider-job-list,.service-grid,.customer-overview,.admin-stats,.step-grid,.mini-grid{min-width:0}
+.customer-request-card,.provider-job-card,.customer-overview-card,.admin-stats article,.service-card{min-width:0;overflow-wrap:anywhere}
+.guest-poster{width:100%;height:auto}
+@media(max-width:700px){
+ .topbar{width:100%;max-width:100%;padding-left:12px;padding-right:12px;gap:8px}
+ .topbar>.brand{margin-left:48px;flex:1;min-width:0;font-size:16px}
+ .topbar .account-nav{min-width:0;gap:7px}
+ .account-nav>a{font-size:12px;white-space:nowrap}
+ .account-nav .nav-cta{padding:9px 10px}
+ .portal-menu-toggle{flex:0 0 44px}
+ .hero,.request-section,.section,.customer-dashboard{width:100%;max-width:100%;min-width:0}
+ .hero{padding-left:16px;padding-right:16px;gap:22px}
+ .hero-panel{width:100%;max-width:100%;padding:18px}
+ .section,.request-section{padding-left:16px;padding-right:16px}
+ .form-row{grid-template-columns:minmax(0,1fr)}
+ .request-form,.provider-form-card,.provider-status-card,.wallet-card,.settings-card{width:100%;max-width:100%;min-width:0}
+ .account-page-wrap{width:calc(100% - 24px);max-width:100%;min-width:0}
+ .admin-wrap{width:calc(100% - 24px);max-width:100%;min-width:0}
+ .admin-heading,.admin-list-head,.section-heading{min-width:0;flex-wrap:wrap}
+ .customer-overview{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .customer-request-list,.provider-job-list{grid-template-columns:minmax(0,1fr)}
+ .provider-job-tools{grid-template-columns:minmax(0,1fr)}
+ .admin-table{min-width:760px}
+ .guest-landing{width:calc(100% - 24px);max-width:100%;grid-template-columns:minmax(0,1fr);gap:14px}
+ .guest-intro h1{font-size:clamp(32px,9vw,48px)}
+ .hero-actions{gap:8px;flex-wrap:wrap}
+ .hero-actions .button{flex:1 1 140px}
+ .wallet-fund-form{align-items:stretch;flex-direction:column}
+ .wallet-fund-form label,.wallet-fund-form .button{width:100%}
+}
+@media(max-width:380px){
+ .topbar>.brand{font-size:14px;gap:7px;margin-left:44px}
+ .topbar .brand-mark{width:32px;height:32px;font-size:18px}
+ .account-nav>a:not(.nav-cta){display:none}
+ .customer-overview{grid-template-columns:minmax(0,1fr)}
+ .settings-card{padding:15px}
+}
