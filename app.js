@@ -141,8 +141,20 @@ async function loadCustomerRequests() {
   if (loadId !== customerRequestLoadId) return;
   if (error) { console.error("Customer request loading failed:", error); showMessage("customerDashboardMessage", "We could not load your requests. Please refresh and try again."); return; }
   const requests = data || [];
-  showMessage("customerDashboardMessage", requests.length ? requests.length + " request(s) found in your account." : "You have not submitted any service requests yet.");
-  if (!requests.length) return;
+  const count = id => { const node = get(id); if (node) node.textContent = String(requests.filter(test => test).length); };
+  count("customerTotalCount");
+  count("customerActiveCount");
+  count("customerAttentionCount");
+  count("customerCompletedCount");
+  const activeCount = requests.filter(r => ["accepted","in_progress"].includes(r.status)).length;
+  const attentionCount = requests.filter(r => r.status === "awaiting_customer_confirmation").length;
+  const completedCount = requests.filter(r => r.status === "completed").length;
+  if (get("customerTotalCount")) get("customerTotalCount").textContent = String(requests.length);
+  if (get("customerActiveCount")) get("customerActiveCount").textContent = String(activeCount);
+  if (get("customerAttentionCount")) get("customerAttentionCount").textContent = String(attentionCount);
+  if (get("customerCompletedCount")) get("customerCompletedCount").textContent = String(completedCount);
+  showMessage("customerDashboardMessage", requests.length ? requests.length + " request(s) found in your account." : "You have not submitted any service requests yet. Start by choosing a service below.");
+  if (!requests.length) { const empty=document.createElement("div"); empty.className="customer-empty-state"; empty.innerHTML="<strong>No service requests yet</strong><p>Your requests will appear here after you submit one.</p><a class=\\"button primary\\" href=\\"#services\\">Explore services</a>"; customerRequestList.append(empty); return; }
   const labels = { pending: "Awaiting provider assignment", accepted: "Accepted by provider", in_progress: "Work in progress", awaiting_customer_confirmation: "The provider says the work is finished. Please review it and confirm.", completed: "You confirmed that the work is complete.", cancelled: "Cancelled", declined: "Provider declined" };
   requests.forEach(request => {
     const card = document.createElement("article"); card.className = "customer-request-card";
