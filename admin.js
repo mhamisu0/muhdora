@@ -66,7 +66,7 @@ async function loadRequests() {
   const {data,error}=await client.from("service_requests").select("*").order("created_at",{ascending:false});
   if(error){console.error(error);message("Could not load requests: "+error.message);return;}
   requests=data||[];
-  const {data:earningData,error:earningError}=await client.from("provider_earnings").select("job_value,platform_commission,provider_net,status");
+  const {data:earningData,error:earningError}=await client.from("provider_earnings").select("job_value,platform_commission,provider_net,status").eq("status","earned");
   if(earningError){message("Requests loaded, but earnings summary could not be loaded: "+earningError.message);return;}
   earnings=earningData||[];
   const {data:rateData,error:rateError}=await client.from("commission_rates").select("job_value,min_job_value,max_job_value,commission_amount,commission_percent").eq("active",true).order("min_job_value");
