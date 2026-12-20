@@ -1,19 +1,33 @@
-(() => {
+(()=> {
 const client=window.muhdoraSupabase, el=id=>document.getElementById(id);
 const labels={pending:"Pending",accepted:"Accepted",in_progress:"In progress",awaiting_customer_confirmation:"Awaiting your confirmation",completed:"Completed",declined:"Declined",cancelled:"Cancelled"};
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let watchId=null,activeRequest=null,writeTimer=null,lastPosition=null;
+const stopWatch=()=>{if(watchId!==null)navigator.geolocation.clearWatch(watchId);watchId=null;if(writeTimer)clearInterval(writeTimer);writeTimer=null;};
+async function savePosition(){if(!activeRequest||!lastPosition)return;const p=lastPosition.coords;const {error}=await client.from("request_live_locations").update({latitude:p.latitude,longitude:p.longitude,accuracy_m:p.accuracy,updated_at:new Date().toISOString(),expires_at:new Date(Date.now()+30*60*1000).toISOString()}).eq("request_id",activeRequest);if(error)el("requestMessage").textContent="Location update paused: "+error.message;}
+async function startSharing(requestId,button){
+ if(!navigator.geolocation){el("requestMessage").textContent="Live location is not supported by this browser.";return;}
+ if(!confirm("Share your live location with MUHDORA? The admin will see it first and can choose to share it with your assigned provider. Sharing stops when the job ends or you stop it."))return;
+ button.disabled=true;activeRequest=requestId;
+ const {error}=await client.from("request_live_locations").update({customer_sharing:true,started_at:new Date().toISOString(),expires_at:new Date(Date.now()+30*60*1000).toISOString(),updated_at:new Date().toISOString()}).eq("request_id",requestId);
+ if(error){button.disabled=false;el("requestMessage").textContent="Could not enable sharing: "+error.message;return;}
+ watchId=navigator.geolocation.watchPosition(pos=>{lastPosition=pos;savePosition();},err=>{el("requestMessage").textContent="Location permission or GPS error: "+err.message;stopWatch();},{enableHighAccuracy:true,maximumAge:5000,timeout:20000});
+ writeTimer=setInterval(savePosition,10000);button.textContent="Stop sharing location";button.disabled=false;button.onclick=()=>stopSharing(requestId,button);el("requestMessage").textContent="Live location sharing is on while this page remains open.";
+}
+async function stopSharing(id,button){stopWatch();const {error}=await client.from("request_live_locations").update({customer_sharing:false,latitude:null,longitude:null,expires_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq("request_id",id);if(error){el("requestMessage").textContent="Could not stop sharing: "+error.message;return;}activeRequest=null;button.textContent="Share live location";button.onclick=()=>startSharing(id,button);el("requestMessage").textContent="Live location sharing stopped.";}
 async function load(){
- const {data:{session},error}=await client.auth.getSession();
- if(error||!session){location.replace("login.html");return;}
+ const {data:{session},error}=await client.auth.getSession();if(error||!session){location.replace("login.html");return;}
  el("requestMessage").textContent="Loading your requests...";
  const {data,error:err}=await client.from("service_requests").select("id,category,location,area,neighborhood,landmark,details,preferred_date,status,created_at,provider_id").eq("user_id",session.user.id).order("created_at",{ascending:false});
  if(err){el("requestMessage").textContent="Could not load your requests. Please refresh.";return;}
- const rows=data||[], count=s=>rows.filter(r=>r.status===s).length;
+ const rows=data||[],count=s=>rows.filter(r=>r.status===s).length;
  el("requestSummary").innerHTML=[["Total requests",rows.length],["In progress",rows.filter(r=>["accepted","in_progress"].includes(r.status)).length],["Needs attention",count("awaiting_customer_confirmation")],["Completed",count("completed")]].map(([a,b])=>'<article class="customer-overview-card"><span>'+a+'</span><strong>'+b+'</strong></article>').join("");
  const list=el("requestList");list.replaceChildren();
  if(!rows.length){const p=document.createElement("p");p.className="provider-empty";p.textContent="You have not submitted a service request yet.";list.append(p);}
- rows.forEach(r=>{const card=document.createElement("article");card.className="provider-job-card";const h=document.createElement("div");h.className="provider-job-heading";const title=document.createElement("h3");title.textContent=r.category||"Service request";const badge=document.createElement("span");badge.className="status-pill status-"+r.status;badge.textContent=labels[r.status]||r.status;h.append(title,badge);const p=document.createElement("p");p.textContent=r.details||"";const meta=document.createElement("small");meta.className="provider-job-meta";meta.textContent=[r.location,r.area,r.neighborhood,r.landmark?"Near "+r.landmark:"",new Date(r.created_at).toLocaleString()].filter(Boolean).join(" · ");card.append(h,p,meta);list.append(card);});
+ for(const r of rows){const card=document.createElement("article");card.className="provider-job-card";const h=document.createElement("div");h.className="provider-job-heading";const title=document.createElement("h3");title.textContent=r.category||"Service request";const badge=document.createElement("span");badge.className="status-pill status-"+r.status;badge.textContent=labels[r.status]||r.status;h.append(title,badge);const p=document.createElement("p");p.textContent=r.details||"";const meta=document.createElement("small");meta.className="provider-job-meta";meta.textContent=[r.location,r.area,r.neighborhood,r.landmark?"Near "+r.landmark:"",new Date(r.created_at).toLocaleString()].filter(Boolean).join(" · ");card.append(h,p,meta);
+ if(["accepted","in_progress"].includes(r.status)&&r.provider_id){const b=document.createElement("button");b.type="button";b.className="button primary";b.textContent="Share live location";b.addEventListener("click",()=>startSharing(r.id,b));const {data:loc}=await client.from("request_live_locations").select("customer_sharing").eq("request_id",r.id).maybeSingle();if(loc?.customer_sharing){b.textContent="Stop sharing location";b.addEventListener("click",()=>stopSharing(r.id,b));}card.append(b);}
+ list.append(card);}
  el("requestMessage").textContent=rows.length+" request(s) found.";
 }
 el("refreshRequests").addEventListener("click",load);load();setInterval(()=>{if(!document.hidden)load();},30000);
+window.addEventListener("beforeunload",stopWatch);
 })();
