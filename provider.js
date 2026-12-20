@@ -4,6 +4,7 @@ let currentUser = null;
 let providerProfile = null;
 let jobs = [];
 let earnings = [];
+let forwardedLocations = [];
 let jobSearch = "";
 let jobFilter = "all";
 const statusLabels = {pending:"Awaiting response",accepted:"Accepted",in_progress:"In progress",awaiting_customer_confirmation:"Awaiting customer confirmation",completed:"Completed",cancelled:"Cancelled",declined:"Declined"};
@@ -48,6 +49,8 @@ async function loadJobs(){
   const {data,error}=await client.from("service_requests").select("id,category,location,area,neighborhood,landmark,details,preferred_date,contact_name,phone,status,created_at,agreed_job_value,platform_commission,provider_earnings,provider_arrived_at,provider_arrival_location,provider_arrival_note").eq("provider_id",currentUser.id).order("created_at",{ascending:false});
   if(error){el("providerMessage").textContent="Could not load assigned jobs: "+error.message;return;}
   jobs=data||[];
+  const {data:locationData}=await client.from("request_live_locations").select("request_id,latitude,longitude,accuracy_m,updated_at,expires_at").eq("provider_id",currentUser.id).eq("admin_forwarded",true).eq("customer_sharing",true).gt("expires_at",new Date().toISOString());
+  forwardedLocations=locationData||[];
   const {data:earningData,error:earningError}=await client.from("provider_earnings").select("request_id,job_value,platform_commission,provider_net,earned_at").eq("provider_id",currentUser.id).eq("status","earned").order("earned_at",{ascending:false});
   if(earningError){el("providerMessage").textContent="Jobs loaded, but earnings could not be loaded: "+earningError.message;return;}
   earnings=earningData||[];
@@ -73,6 +76,8 @@ function renderJobs(){
     const title=document.createElement("h3");title.textContent=job.category||"Service request";
     const badge=document.createElement("span");badge.className="status-pill status-"+job.status;badge.textContent=statusLabels[job.status]||job.status;
     heading.append(title,badge);card.append(heading);
+    const live=forwardedLocations.find(x=>x.request_id===job.id);
+    if(live&&live.latitude!=null){const link=document.createElement("a");link.href="https://www.google.com/maps?q="+live.latitude+","+live.longitude;link.target="_blank";link.rel="noopener";link.className="button primary";link.textContent="Open customer live location";const note=document.createElement("small");note.textContent="Customer shared location · Updated "+new Date(live.updated_at).toLocaleTimeString();card.append(link,note);}
     const detail=document.createElement("p");detail.textContent=job.details;card.append(detail);
     const meta=document.createElement("div");meta.className="provider-job-meta";meta.textContent="Location: "+[job.location,job.area,job.neighborhood,job.landmark ? "Near "+job.landmark : ""].filter(Boolean).join(" · ")+" · Preferred date: "+safeText(job.preferred_date)+" · Customer: "+safeText(job.contact_name)+" · Phone: "+safeText(job.phone);card.append(meta);
     if(job.agreed_job_value!=null){
