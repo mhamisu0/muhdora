@@ -154,7 +154,7 @@ async function loadCustomerRequests() {
   if (get("customerAttentionCount")) get("customerAttentionCount").textContent = String(attentionCount);
   if (get("customerCompletedCount")) get("customerCompletedCount").textContent = String(completedCount);
   showMessage("customerDashboardMessage", requests.length ? requests.length + " request(s) found in your account." : "You have not submitted any service requests yet. Start by choosing a service below.");
-  if (!requests.length) { const empty=document.createElement("div"); empty.className="customer-empty-state"; empty.innerHTML="<strong>No service requests yet</strong><p>Your requests will appear here after you submit one.</p><a class=\\"button primary\\" href=\\"#services\\">Explore services</a>"; customerRequestList.append(empty); return; }
+  if (!requests.length) { const empty=document.createElement("div"); empty.className="customer-empty-state"; empty.innerHTML="<strong>No service requests yet</strong><p>Your requests will appear here after you submit one.</p><a class='button primary' href='#services'>Explore services</a>"; customerRequestList.append(empty); return; }
   const labels = { pending: "Awaiting provider assignment", accepted: "Accepted by provider", in_progress: "Work in progress", awaiting_customer_confirmation: "The provider says the work is finished. Please review it and confirm.", completed: "You confirmed that the work is complete.", cancelled: "Cancelled", declined: "Provider declined" };
   requests.forEach(request => {
     const card = document.createElement("article"); card.className = "customer-request-card";
