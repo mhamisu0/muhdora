@@ -144,7 +144,7 @@ async function changeStatus(id,status,control) {
 async function start() {
   if(!client){message("Secure connection unavailable. Please try again later.");return;}
   const {data,error}=await client.auth.getSession();
-  if(error||!data.session){message("Please sign in with your administrator account.");setTimeout(()=>location.replace("login.html"),1200);return;}
+  if(error||!data.session){message("Please sign in with your administrator account.");setTimeout(()=>location.replace("admin-login.html"),1200);return;}
   currentAdminId=data.session.user.id;
   const {data:admin,error:adminError}=await client.from("admin_users").select("user_id").eq("user_id",data.session.user.id).maybeSingle();
   if(adminError||!admin){message("Access denied. This account is not authorised to use the MUHDORA Admin Dashboard.");return;}
