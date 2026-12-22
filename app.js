@@ -169,6 +169,7 @@ async function loadCustomerRequests() {
     const ref = document.createElement("p"); ref.className = "customer-request-ref"; ref.textContent = "Reference: " + request.id; card.append(ref);
     const progress = document.createElement("p"); progress.className = "customer-request-progress"; progress.textContent = labels[request.status] || "Status update"; card.append(progress);
     const provider = document.createElement("p"); provider.className = "customer-request-meta"; provider.textContent = request.provider_id ? "A service provider has been assigned to your request." : "A service provider has not yet been assigned."; card.append(provider);
+    if (["accepted","in_progress"].includes(request.status) && request.provider_id) { const locationLink = document.createElement("a"); locationLink.className = "button primary"; locationLink.href = "requests.html"; locationLink.textContent = "Share live location"; locationLink.setAttribute("aria-label", "Open this request to share your live location"); card.append(locationLink); }
     if(request.provider_arrived_at){const arrival=document.createElement("p");arrival.className="customer-request-progress";arrival.textContent="Provider arrival: "+(request.provider_arrival_location||"Location shared")+(request.provider_arrival_note?" · "+request.provider_arrival_note:"")+" · "+new Date(request.provider_arrived_at).toLocaleString();card.append(arrival);}
     if (request.status === "awaiting_customer_confirmation") {
       const actions = document.createElement("div"); actions.className = "customer-request-actions";
