@@ -145,7 +145,7 @@ async function changeStatus(id,status,control) {
 
 async function loadLiveLocations(){
  const host=el("liveLocationRows");if(!host)return;
- const {data,error}=await client.from("request_live_locations").select("request_id,customer_id,provider_id,latitude,longitude,accuracy_m,customer_sharing,admin_forwarded,updated_at,expires_at").eq("customer_sharing",true).order("updated_at",{ascending:false});
+ const {data,error}=await client.from("request_live_locations").select("request_id,customer_id,provider_id,latitude,longitude,accuracy_m,customer_sharing,admin_forwarded,updated_at,expires_at").eq("customer_sharing",true).gt("expires_at",new Date().toISOString()).order("updated_at",{ascending:false});
  host.replaceChildren();if(error){host.textContent="Could not load live locations: "+error.message;return;}
  if(!data?.length){host.textContent="No customers are currently sharing live locations.";return;}
  data.forEach(loc=>{const row=document.createElement("article");row.className="provider-job-card";
@@ -168,6 +168,7 @@ async function start() {
   if(adminError||!admin){message("Access denied. This account is not authorised to use the MUHDORA Admin Dashboard.");return;}
   el("adminPanel").hidden=false;
   await loadRequests();
+  await loadLiveLocations();
 }
 el("refreshRequests").addEventListener("click",loadRequests);
 el("refreshLiveLocations")?.addEventListener("click",loadLiveLocations);
