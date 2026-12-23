@@ -43,18 +43,7 @@ async function init(){
    fresh.forEach(n=>known.add(n.id));
    if(fresh.length){pendingToast=fresh[0];if(!document.hidden)toast();}
   }else items.forEach(n=>known.add(n.id));
-  const host=document.querySelector("main");
-  if(!host)return;
-  let banner=document.getElementById("muhdoraNotifications");
-  if(!banner){banner=document.createElement("aside");banner.id="muhdoraNotifications";banner.className="notification-banner";banner.hidden=true;host.prepend(banner);}
-  banner.hidden=!items.length;if(!items.length)return;
-  banner.replaceChildren();
-  const head=document.createElement("div");head.className="notification-banner-head";
-  const title=document.createElement("strong");title.textContent="Recent updates";
-  const count=document.createElement("span");count.textContent=unread.length?unread.length+" unread":"All caught up";
-  head.append(title,count);banner.append(head);
-  items.slice(0,2).forEach(n=>{const row=document.createElement("div");row.className="notification-banner-item";const h=document.createElement("b");h.textContent=n.title;const p=document.createElement("p");p.textContent=n.message;row.append(h,p);banner.append(row);});
-  const more=document.createElement("a");more.href="notifications-page.html";more.textContent="View all notifications →";banner.append(more);
+
  }
  await refresh(false);
  channel=client.channel("notifications-"+session.user.id).on("postgres_changes",{event:"INSERT",schema:"public",table:"notifications",filter:"user_id=eq."+session.user.id},()=>refresh(true)).subscribe();
