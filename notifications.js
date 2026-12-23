@@ -1,7 +1,7 @@
 (() => {
 const client=window.muhdoraSupabase;if(!client)return;
 async function init(){
- const {data:{session},error}=await client.auth.getSession();if(error||!session)return;
+ const {data:{session},error}=await client.auth.getSession();if(error||!session)return;\n const {data:profile}=await client.from("profiles").select("account_type").eq("id",session.user.id).maybeSingle();\n const {data:admin}=await client.from("admin_users").select("user_id").eq("user_id",session.user.id).maybeSingle();\n const role=admin?"admin":profile?.account_type==="provider"?"provider":"customer";
  const topbar=document.querySelector(".topbar");
  let known=new Set(),pendingToast=null,channel=null;
  if(topbar){
@@ -23,7 +23,7 @@ async function init(){
   const body=document.createElement("div");body.className="notification-toast-copy";
   const title=document.createElement("strong");title.textContent=item.title||"MUHDORA notification";
   const message=document.createElement("p");message.textContent=item.message||"You have a new update.";
-  const link=document.createElement("a");link.href="notifications-page.html";link.textContent="View";
+  const link=document.createElement("a");link.href=item.request_id?(role==="admin"?"admin.html#request-"+item.request_id:role==="provider"?"provider.html#job-"+item.request_id:"requests.html#request-"+item.request_id):"notifications-page.html";link.textContent="Open "+(role==="provider"?"job":role==="admin"?"request":"service request");
   const close=document.createElement("button");close.type="button";close.className="notification-toast-close";close.setAttribute("aria-label","Dismiss notification");close.textContent="×";
   body.append(title,message,link);card.append(icon,body,close);host.replaceChildren(card);
   let timer=setTimeout(()=>card.classList.add("is-leaving"),3600);let removeTimer=setTimeout(()=>card.remove(),4100);
@@ -34,7 +34,7 @@ async function init(){
   card.addEventListener("animationend",()=>{if(card.classList.contains("is-leaving"))card.remove();});
  };
  async function refresh(showNew=false){
-  const {data,error}=await client.from("notifications").select("id,title,message,created_at,read_at").eq("user_id",session.user.id).order("created_at",{ascending:false}).limit(50);
+  const {data,error}=await client.from("notifications").select("id,request_id,title,message,created_at,read_at").eq("user_id",session.user.id).order("created_at",{ascending:false}).limit(50);
   if(error)return;
   const items=data||[],unread=items.filter(n=>!n.read_at);
   if(countNode){countNode.textContent=unread.length>99?"99+":String(unread.length);countNode.hidden=!unread.length;}
