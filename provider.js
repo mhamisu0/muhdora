@@ -91,6 +91,7 @@ function renderJobs(){
     if(job.status==="accepted" || job.status==="in_progress"){const arrived=document.createElement("button");arrived.type="button";arrived.className="button secondary";arrived.textContent=job.provider_arrived_at?"Update arrival details":"Record arrival";arrived.addEventListener("click",()=>recordArrival(job,arrived));actions.append(arrived);}
     if(actions.childElementCount)card.append(actions);list.append(card);
   });
+  if(location.hash)setTimeout(()=>document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView({behavior:"smooth",block:"center"}),120);
 }
 async function updateJob(id,status,button){
   button.disabled=true;
