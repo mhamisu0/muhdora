@@ -33,7 +33,7 @@ function renderRequests() {
     td.colSpan=8; td.textContent="No requests match this search and filter."; tr.append(td); rows.append(tr); return;
   }
   shown.forEach(r=>{
-    const tr=document.createElement("tr");
+    const tr=document.createElement("tr");tr.id="request-"+r.id;
     const add=(value,label,className="")=>{const td=document.createElement("td");td.dataset.label=label;td.textContent=value??"—";if(className)td.className=className;tr.append(td);};
     add(r.id,"Request");
     add([r.contact_name,r.phone].filter(Boolean).join(" · "),"Customer");
