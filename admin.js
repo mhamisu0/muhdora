@@ -60,6 +60,7 @@ function renderRequests() {
     savePrice.addEventListener("click",()=>setJobPrice(r.id,priceInput,savePrice,commissionInfo));
     pricingTd.append(priceInput,savePrice,commissionInfo);tr.append(pricingTd);rows.append(tr);
   });
+  if(location.hash)setTimeout(()=>document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView({behavior:"smooth",block:"center"}),120);
 }
 
 async function loadRequests() {
