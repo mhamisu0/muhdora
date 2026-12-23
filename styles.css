@@ -262,3 +262,21 @@ body.portal-menu-visible{overflow:hidden}
 .settings-links{display:grid;margin:18px 0 0 56px}.settings-links a{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:14px 0;border-top:1px solid #edf1f3}.settings-links b,.settings-links small{display:block}.settings-links b{font-size:13px;color:var(--ink)}.settings-links small{font-size:11px;color:var(--muted);margin-top:4px}.settings-links strong{font-size:24px;color:var(--teal)}
 .settings-danger{border-color:#f0dddd}.settings-danger .settings-icon{background:#fff0f0;color:#a3323b}.settings-danger .button{margin:18px 0 0 56px}.settings-footnote{font-size:11px;line-height:1.6;color:var(--muted);padding:4px 3px}
 @media(max-width:600px){.settings-card{padding:18px}.settings-card-heading h2{font-size:17px}.settings-links{margin-left:0}.settings-danger .button{margin-left:0;width:100%}}
+
+
+/* Compact MUHDORA notification centre */
+.notification-bell{position:relative;display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;margin-left:8px;border:1px solid #dce5e9;border-radius:13px;background:#fff;color:#0b1f33;text-decoration:none;flex:0 0 42px}
+.notification-bell-icon{font-size:23px;line-height:1}
+.notification-bell-count{position:absolute;right:-5px;top:-6px;min-width:19px;height:19px;padding:0 5px;border:2px solid #fff;border-radius:12px;background:#d83b48;color:#fff;font:800 10px/15px Manrope,Arial,sans-serif;text-align:center}
+.notification-bell-count[hidden]{display:none}
+.notification-toast-host{position:fixed;z-index:250;top:calc(12px + env(safe-area-inset-top));right:14px;width:min(360px,calc(100vw - 28px));pointer-events:none}
+.notification-toast{display:flex;align-items:flex-start;gap:11px;padding:13px 13px 12px;border:1px solid #d7e8e3;border-radius:14px;background:#fff;box-shadow:0 12px 34px rgba(5,25,39,.2);pointer-events:auto;animation:muToastIn .22s ease-out;transition:opacity .35s ease,transform .35s ease}
+.notification-toast.is-leaving{opacity:0;transform:translateX(22px)}
+.notification-toast-icon{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:11px;background:#e8f5f1;color:#087f78;font-size:19px}
+.notification-toast-copy{min-width:0;flex:1}
+.notification-toast-copy strong{display:block;color:#102b3d;font-size:13px;line-height:1.35}
+.notification-toast-copy p{margin:3px 0 5px;color:#536878;font-size:11px;line-height:1.45}
+.notification-toast-copy a{color:#087f78;font-size:11px;font-weight:800;text-decoration:none}
+.notification-toast-close{width:25px;height:25px;flex:0 0 25px;border:0;border-radius:8px;background:#f0f4f5;color:#526575;font-size:19px;line-height:1;cursor:pointer}
+@keyframes muToastIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:600px){.notification-bell{width:39px;height:39px;flex-basis:39px;margin-left:4px}.notification-toast-host{top:calc(9px + env(safe-area-inset-top));right:9px;width:calc(100vw - 18px)}.notification-toast{padding:11px 12px}}
