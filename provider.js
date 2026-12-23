@@ -71,7 +71,7 @@ function renderJobs(){
   });
   if(!filtered.length){const p=document.createElement("p");p.className="provider-empty";p.textContent=jobs.length?"No assigned jobs match your search or filter.":"No jobs have been assigned to you yet. Check back later.";list.append(p);return;}
   filtered.forEach(job=>{
-    const card=document.createElement("article");card.className="provider-job-card";
+    const card=document.createElement("article");card.className="provider-job-card";card.id="job-"+job.id;
     const heading=document.createElement("div");heading.className="provider-job-heading";
     const title=document.createElement("h3");title.textContent=job.category||"Service request";
     const badge=document.createElement("span");badge.className="status-pill status-"+job.status;badge.textContent=statusLabels[job.status]||job.status;
