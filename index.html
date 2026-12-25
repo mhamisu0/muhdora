@@ -35,6 +35,7 @@
   <nav class="portal-drawer-links" aria-label="Main menu">
     <a href="./" data-menu-link><span>⌂</span>Dashboard / Home</a>
     <a href="requests.html" data-menu-link><span>▤</span>My service requests</a>
+    <a href="job-history.html" data-menu-link><span>✓</span>Successful jobs & history</a>
     <a href="wallet.html" data-menu-link><span>₦</span>Fund wallet</a>
     <a href="#services" data-menu-link><span>◇</span>Explore services</a>
   </nav>
@@ -42,7 +43,7 @@
 </aside>
 <main id="memberContent" hidden>
   <section class="customer-dashboard customer-requests-panel" id="customerDashboard" hidden>
-    <div class="section-heading"><div><span class="eyebrow">YOUR ACCOUNT</span><h2>My service requests</h2></div><button class="button secondary" id="refreshCustomerRequests" type="button">Refresh requests</button></div>
+    <div class="section-heading"><div><span class="eyebrow">YOUR ACCOUNT</span><h2>My service requests</h2></div><div class="hero-actions"><a class="button secondary" href="job-history.html">Successful jobs & history</a><button class="button secondary" id="refreshCustomerRequests" type="button">Refresh requests</button></div></div>
     <p id="customerDashboardMessage" class="customer-dashboard-message" role="status">Loading your requests...</p>
     <div class="customer-overview" aria-label="Service request summary">
       <article class="customer-overview-card"><span>Total requests</span><strong id="customerTotalCount">0</strong><small>All your requests</small></article>
