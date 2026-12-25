@@ -49,6 +49,7 @@ async function init(){
 
  }
  await refresh(false);
+ if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message",event=>{if(event.data?.type==="MUHDORA_PUSH_NOTIFICATION")refresh(true);});
  channel=client.channel("notifications-"+session.user.id).on("postgres_changes",{event:"INSERT",schema:"public",table:"notifications",filter:"user_id=eq."+session.user.id},()=>refresh(true)).subscribe();
  setInterval(()=>{if(!document.hidden)refresh(true);},15000);
  document.addEventListener("visibilitychange",()=>{if(!document.hidden){refresh(true).then(()=>{if(pendingToast)toast();});}});
