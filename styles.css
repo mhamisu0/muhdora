@@ -297,3 +297,29 @@ body.portal-menu-visible{overflow:hidden}
 .job-history-wrap .customer-request-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .job-history-wrap .customer-request-list>.provider-job-card{background:#fff}
 @media(max-width:600px){.job-history-tools{grid-template-columns:1fr;gap:10px}.job-history-wrap .customer-request-list{grid-template-columns:1fr}.job-history-wrap .section-heading{align-items:stretch}.job-history-wrap .section-heading .button{width:100%}}
+
+
+/* Compact account-level phone push opt-in */
+.push-optin-panel {
+  box-sizing: border-box;
+  width: min(1200px, calc(100% - 32px));
+  margin: 12px auto 18px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border: 1px solid #d8e2ed;
+  border-radius: 14px;
+  background: #f4f7fb;
+  color: #102a43;
+}
+.push-optin-panel[hidden] { display: none !important; }
+.push-optin-copy { min-width: 0; }
+.push-optin-copy strong { display: block; font-size: 14px; font-weight: 750; }
+.push-optin-copy p { margin: 4px 0 0; color: #526579; font-size: 12px; line-height: 1.5; }
+.push-optin-panel .button { flex: 0 0 auto; white-space: nowrap; }
+@media (max-width: 620px) {
+  .push-optin-panel { width: calc(100% - 24px); margin: 10px auto 16px; padding: 13px; align-items: stretch; flex-direction: column; gap: 10px; }
+  .push-optin-panel .button { width: 100%; }
+}
