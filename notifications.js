@@ -26,7 +26,7 @@ async function init(){
   const body=document.createElement("div");body.className="notification-toast-copy";
   const title=document.createElement("strong");title.textContent=item.title||"MUHDORA notification";
   const message=document.createElement("p");message.textContent=item.message||"You have a new update.";
-  const link=document.createElement("a");link.href=item.request_id?(role==="admin"?"admin.html#request-"+item.request_id:role==="provider"?"provider.html#job-"+item.request_id:"requests.html#request-"+item.request_id):"notifications-page.html";link.textContent="Open "+(role==="provider"?"job":role==="admin"?"request":"service request");
+  const link=document.createElement("a");link.href=item.request_id?(role==="admin"?"admin-jobs.html#request-"+item.request_id:role==="provider"?"provider.html#job-"+item.request_id:"requests.html#request-"+item.request_id):"notifications-page.html";link.textContent="Open "+(role==="provider"?"job":role==="admin"?"request":"service request");
   const close=document.createElement("button");close.type="button";close.className="notification-toast-close";close.setAttribute("aria-label","Dismiss notification");close.textContent="×";
   body.append(title,message,link);card.append(icon,body,close);host.replaceChildren(card);
   let timer=setTimeout(()=>card.classList.add("is-leaving"),3600);let removeTimer=setTimeout(()=>card.remove(),4100);
