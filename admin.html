@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1f33">
 <link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css?v=notify-compact-1">
-<link rel="stylesheet" href="admin.css?v=1">
+<link rel="stylesheet" href="admin.css?v=overview-1">
 <title>Admin Dashboard | MUHDORA</title>
 </head>
 <body class="admin-page">
@@ -14,7 +14,10 @@
   <div class="portal-user"><span class="portal-user-avatar" id="portalUserAvatar">M</span><div><strong id="portalUserName">Administrator</strong><small id="portalUserEmail">Founder control account</small></div></div>
   <nav class="portal-drawer-links" aria-label="Administrator menu">
     <a href="admin.html" data-menu-link><span>⌂</span>Dashboard / Home</a>
-    <a href="job-history.html" data-menu-link><span>✓</span>Successful jobs & history</a>
+    <a href="admin-jobs.html" data-menu-link><span>▤</span>Manage all jobs</a>
+    <a href="job-history.html?status=pending" data-menu-link><span>◷</span>Pending jobs</a>
+    <a href="job-history.html?status=completed" data-menu-link><span>✓</span>Successful jobs</a>
+    <a href="job-history.html?status=all" data-menu-link><span>▤</span>All job history</a>
     <a href="job-history.html?status=pending" data-menu-link><span>◷</span>Pending jobs</a>
     <a href="admin.html#liveLocationRows" data-menu-link><span>⌖</span>Customer live locations</a>
     <a href="admin.html#providerAdminSection" data-menu-link><span>♙</span>Provider applications</a>
@@ -23,28 +26,15 @@
   <div class="portal-drawer-footer"><a href="notifications-page.html" data-menu-link><span>♧</span>Notifications</a><a href="settings.html" data-menu-link><span>⚙</span>Settings</a><a href="#" id="adminSignOut"><span>↪</span>Logout</a></div>
 </aside>
 <main class="admin-wrap">
-<section class="admin-heading"><div><span class="eyebrow">FOUNDER CONTROL</span><h1>Admin dashboard</h1><p>Review customer requests and manage their progress.</p></div><button class="button secondary" id="refreshRequests" type="button">Refresh requests</button></section>
+<section class="admin-heading"><div><span class="eyebrow">FOUNDER CONTROL</span><h1>Founder Overview</h1><p>A clear view of MUHDORA customers and approved service providers.</p></div></section>
 <p id="adminMessage" class="admin-message" role="status">Checking administrator access…</p>
-<section id="adminPanel" hidden class="admin-panel">
-<div class="admin-stats">
-<article><span>Total requests</span><strong id="totalRequests">0</strong></article>
-<article><span>Pending</span><strong id="pendingRequests">0</strong></article>
-<article><span>In progress</span><strong id="progressRequests">0</strong></article>
-<article><span>Completed</span><strong id="completedRequests">0</strong></article>
-<article><span>Recorded job value</span><strong id="recordedJobValue">₦0</strong></article>
-<article><span>MUHDORA commission</span><strong id="recordedCommission">₦0</strong></article>
-<article><span>Provider earnings</span><strong id="recordedProviderEarnings">₦0</strong></article>
-</div>
-<div class="admin-section-card" style="margin:18px 0;padding:18px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap"><div><h2 style="margin:0 0 5px">Successful jobs & job history</h2><p style="margin:0">Open a separate page to search completed jobs and the full request history.</p></div><a class="button primary" href="job-history.html">Open job history</a></div>
-<div class="admin-list-head"><div><h2>Service requests</h2><p>Search requests, review prices and manage approved providers.</p></div><div class="admin-filters"><label>Search<input id="requestSearch" type="search" placeholder="Reference, customer, service, location…"></label><label>Status<select id="statusFilter"><option value="all">All statuses</option><option value="pending">Pending</option><option value="in_progress">In progress</option><option value="awaiting_customer_confirmation">Awaiting customer confirmation</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option><option value="declined">Declined</option><option value="accepted">Accepted</option></select></label></div></div>
-<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Request</th><th>Customer</th><th>Service & location</th><th>Date submitted</th><th>Status</th><th>Assign provider</th><th>Update</th><th>Agreed price & earnings</th></tr></thead><tbody id="requestRows"><tr><td colspan="8">Loading requests…</td></tr></tbody></table></div>
-</section>
+<section id="adminOverview" hidden class="admin-panel"><div class="admin-stats admin-overview-stats"><article><span>Total customers</span><strong id="overviewCustomers">—</strong><small>Registered customer accounts</small></article><article><span>Approved providers</span><strong id="overviewProviders">—</strong><small>Professionals approved to receive jobs</small></article></div><div class="admin-overview-links"><a class="admin-overview-link" href="admin-jobs.html"><strong>Manage jobs</strong><span>Assign providers and update job progress →</span></a><a class="admin-overview-link" href="job-history.html?status=pending"><strong>Pending jobs</strong><span>Requests waiting for action →</span></a><a class="admin-overview-link" href="job-history.html?status=completed"><strong>Successful jobs</strong><span>Completed service work →</span></a><a class="admin-overview-link" href="job-history.html?status=all"><strong>All job history</strong><span>Search the full job record →</span></a><a class="admin-overview-link" href="admin-jobs.html#providerAdminSection"><strong>Provider applications</strong><span>Review new professionals →</span></a><a class="admin-overview-link" href="admin-jobs.html#liveLocationRows"><strong>Customer live locations</strong><span>Manage location sharing →</span></a></div></section>
 <section class="admin-section-card"><div class="admin-list-head"><div><h2>Customer live locations</h2><p>Locations are visible to admins first. Forward only to the assigned provider when needed.</p></div><button class="button secondary" id="refreshLiveLocations" type="button">Refresh locations</button></div><div id="liveLocationRows" class="live-location-list"><p>Loading shared locations…</p></div></section>
 <section id="providerAdminSection" hidden class="provider-admin-section admin-section-card">
 <div class="admin-list-head"><div><h2>Provider applications</h2><p>Approve eligible professionals before assigning them jobs.</p></div></div>
 <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Applicant</th><th>Business</th><th>Services</th><th>Location</th><th>Experience</th><th>Review</th></tr></thead><tbody id="providerRows"><tr><td colspan="6">Loading providers…</td></tr></tbody></table></div>
 </section>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script src="supabase.js"></script><script src="admin.js?v=27"></script><script src="portal-menu.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script src="supabase.js"></script><script src="admin-overview.js?v=1"></script><script src="portal-menu.js"></script>
 <script src="notifications.js?v=admin-notify-fix-1"></script>
 </body></html>
