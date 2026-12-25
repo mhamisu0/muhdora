@@ -18,6 +18,7 @@
   const button = panel.querySelector("#pushOptinButton");
   let sessionUser = null;
   let registration = null;
+  let enabledForAccount = false;
   let busy = false;
 
   const setStatus = value => { statusNode.textContent = value; };
@@ -39,24 +40,30 @@
       expiration_time: json.expirationTime || null,
       device_label: (navigator.userAgent || "MUHDORA device").slice(0, 200),
       updated_at: new Date().toISOString()
-    }, { onConflict: "endpoint" });
-    if (error?.code === "23505") throw new Error("This browser is already linked to another MUHDORA account. Sign into that account and turn off its phone notifications before enabling this account.");
+    }, { onConflict: "user_id,endpoint" });
     if (error) throw error;
   }
 
   async function refreshState() {
     const subscription = await registration.pushManager.getSubscription();
     if (subscription) {
-      await saveSubscription(subscription);
-      button.textContent = "Turn off phone notifications";
-      setStatus("Enabled on this device. MUHDORA can now send service updates to your phone.");
+      const { data, error } = await client.from("push_subscriptions")
+        .select("id")
+        .eq("user_id", sessionUser.id)
+        .eq("endpoint", subscription.endpoint)
+        .maybeSingle();
+      if (error) throw error;
+      enabledForAccount = !!data;
     } else {
-      button.textContent = "Enable phone notifications";
-      if (Notification.permission === "denied") {
-        setStatus("Notifications are blocked by your browser. Allow them in your browser or phone settings to enable MUHDORA alerts.");
-      } else {
-        setStatus("Get important MUHDORA updates even when the app is closed.");
-      }
+      enabledForAccount = false;
+    }
+    button.textContent = enabledForAccount ? "Turn off phone notifications" : "Enable phone notifications";
+    if (enabledForAccount) {
+      setStatus("Enabled for this account on this device. MUHDORA can send service updates even when the app is closed.");
+    } else if (Notification.permission === "denied") {
+      setStatus("Notifications are blocked by your browser. Allow them in your browser or phone settings to enable MUHDORA alerts.");
+    } else {
+      setStatus("Get important MUHDORA updates even when the app is closed.");
     }
   }
 
@@ -88,13 +95,16 @@
     button.disabled = true;
     try {
       let subscription = await registration.pushManager.getSubscription();
-      if (subscription) {
-        const endpoint = subscription.endpoint;
-        await subscription.unsubscribe();
-        const { error } = await client.from("push_subscriptions").delete().eq("user_id", sessionUser.id).eq("endpoint", endpoint);
+      if (enabledForAccount) {
+        if (!subscription) throw new Error("This device subscription is no longer available. Refresh and enable notifications again.");
+        const { error } = await client.from("push_subscriptions")
+          .delete()
+          .eq("user_id", sessionUser.id)
+          .eq("endpoint", subscription.endpoint);
         if (error) throw error;
+        enabledForAccount = false;
         button.textContent = "Enable phone notifications";
-        setStatus("Phone notifications are turned off on this device.");
+        setStatus("Phone notifications are turned off for this account on this device.");
       } else {
         let permission = Notification.permission;
         if (permission === "default") permission = await Notification.requestPermission();
@@ -102,18 +112,16 @@
           setStatus(permission === "denied" ? "Permission was denied. Enable notifications in your browser or phone settings, then try again." : "Notification permission was not granted.");
           return;
         }
-        subscription = await registration.pushManager.subscribe({
-          userVisibleOnly: true,
-          applicationServerKey: base64ToBytes(VAPID_PUBLIC_KEY)
-        });
-        try {
-          await saveSubscription(subscription);
-        } catch (error) {
-          await subscription.unsubscribe();
-          throw error;
+        if (!subscription) {
+          subscription = await registration.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: base64ToBytes(VAPID_PUBLIC_KEY)
+          });
         }
+        await saveSubscription(subscription);
+        enabledForAccount = true;
         button.textContent = "Turn off phone notifications";
-        setStatus("Phone notifications are enabled on this device.");
+        setStatus("Phone notifications are enabled for this account on this device.");
       }
     } catch (error) {
       console.error("MUHDORA push setup error:", error);
