@@ -15,7 +15,8 @@ function render(){
  const rows=allJobs.filter(job=>(status==="all"||job.status===status)&&(!query||[job.id,job.category,job.location,job.area,job.neighborhood,job.landmark,job.details,job.contact_name,job.phone,job.status].some(v=>String(v||"").toLowerCase().includes(query))));
  const host=el("historyResults");host.replaceChildren();
  el("historyResultCount").textContent=rows.length+" result(s)";
- el("historyResultsTitle").textContent=status==="completed"?"Successful jobs":"Job history results";
+ const titles={completed:"Successful jobs",pending:"Pending jobs",accepted:"Accepted jobs",in_progress:"Jobs in progress",awaiting_customer_confirmation:"Awaiting customer confirmation",declined:"Declined jobs",cancelled:"Cancelled jobs",all:"All job history"};
+ el("historyResultsTitle").textContent=titles[status]||"Job history results";
  if(!rows.length){const empty=document.createElement("div");empty.className="provider-empty";empty.textContent=allJobs.length?"No jobs match your search and selected status.":"No job history is available for this account yet.";host.append(empty);return;}
  rows.forEach(job=>{
   const card=document.createElement("article");card.className="provider-job-card";
@@ -35,6 +36,8 @@ function render(){
 }
 
 async function load(){
+ const requestedStatus=new URLSearchParams(location.search).get("status");
+ if(requestedStatus&&Array.from(el("historyStatus").options).some(option=>option.value===requestedStatus))el("historyStatus").value=requestedStatus;
  if(!client){setMessage("Secure connection is unavailable. Please try again later.");return;}
  const {data:{session},error:sessionError}=await client.auth.getSession();
  if(sessionError||!session){location.replace("login.html");return;}
