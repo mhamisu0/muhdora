@@ -52,6 +52,7 @@ function renderRequests() {
     savePrice.addEventListener("click",()=>setJobPrice(r.id,priceInput,savePrice,commissionInfo));
     pricingTd.append(priceInput,savePrice,commissionInfo);tr.append(pricingTd);rows.append(tr);
   });
+  if(location.hash) setTimeout(()=>document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView({behavior:"smooth",block:"center"}),120);
 
 }
 
@@ -136,7 +137,7 @@ async function start() {
   await loadRequests();
 
 }
-el("refreshRequests").addEventListener("click",loadRequests);
+el("refreshRequests")?.addEventListener("click",loadRequests);
 el("statusFilter").addEventListener("change",renderRequests);
 el("requestSearch").addEventListener("input",renderRequests);
 el("adminSignOut").addEventListener("click",async e=>{e.preventDefault();const target=new URL("admin-login.html?logged_out=1",window.location.href);try{if(client){const {error}=await client.auth.signOut({scope:"local"});if(error)console.error("Administrator sign-out error:",error);}}catch(error){console.error("Administrator sign-out error:",error);}window.location.assign(target.href);});
