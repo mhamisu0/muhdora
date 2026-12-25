@@ -1,7 +1,10 @@
 (() => {
 const client=window.muhdoraSupabase;if(!client)return;
 async function init(){
- const {data:{session},error}=await client.auth.getSession();if(error||!session)return;\n const {data:profile}=await client.from("profiles").select("account_type").eq("id",session.user.id).maybeSingle();\n const {data:admin}=await client.from("admin_users").select("user_id").eq("user_id",session.user.id).maybeSingle();\n const role=admin?"admin":profile?.account_type==="provider"?"provider":"customer";
+ const {data:{session},error}=await client.auth.getSession();if(error||!session)return;
+ const {data:profile}=await client.from("profiles").select("account_type").eq("id",session.user.id).maybeSingle();
+ const {data:admin}=await client.from("admin_users").select("user_id").eq("user_id",session.user.id).maybeSingle();
+ const role=admin?"admin":profile?.account_type==="provider"?"provider":"customer";
  const topbar=document.querySelector(".topbar");
  let known=new Set(),pendingToast=null,channel=null;
  if(topbar){
