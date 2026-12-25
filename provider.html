@@ -9,6 +9,7 @@
   <nav class="portal-drawer-links" aria-label="Provider menu">
     <a href="provider.html" data-menu-link><span>⌂</span>Dashboard / Home</a>
     <a href="provider.html#providerJobs" data-menu-link><span>▤</span>My assigned jobs</a>
+    <a href="job-history.html" data-menu-link><span>✓</span>Successful jobs & history</a>
     <a href="#providerApplication" data-menu-link><span>＋</span>Provider application</a>
     <a href="./" data-menu-link><span>◇</span>Marketplace</a>
   </nav>
@@ -33,7 +34,7 @@
 <section id="providerPending" hidden class="provider-status-card"><span class="eyebrow">APPLICATION STATUS</span><h2 id="providerStatusTitle">Under review</h2><p id="providerStatusText">Your application is being reviewed by MUHDORA.</p></section>
 <section id="providerJobs" hidden class="provider-jobs-panel">
 <div class="admin-stats"><article><span>Assigned jobs</span><strong id="providerJobTotal">0</strong></article><article><span>Awaiting response</span><strong id="providerJobPending">0</strong></article><article><span>In progress</span><strong id="providerJobProgress">0</strong></article><article><span>Completed</span><strong id="providerJobCompleted">0</strong></article><article><span>Total earnings</span><strong id="providerEarningsTotal">₦0</strong></article></div>
-<div class="admin-list-head"><div><h2>My assigned jobs</h2><p>Only requests assigned to your approved provider account appear here.</p></div></div>
+<div class="admin-list-head"><div><h2>My assigned jobs</h2><p>Only requests assigned to your approved provider account appear here.</p></div><a class="button secondary" href="job-history.html">Successful jobs & history</a></div>
 <div class="provider-job-tools"><label>Search jobs<input id="providerJobSearch" type="search" placeholder="Search service, location or reference"></label><label>Filter by status<select id="providerJobFilter"><option value="all">All jobs</option><option value="pending">Awaiting response</option><option value="accepted">Accepted</option><option value="in_progress">In progress</option><option value="awaiting_customer_confirmation">Awaiting confirmation</option><option value="completed">Completed</option><option value="declined">Declined</option><option value="cancelled">Cancelled</option></select></label></div>
 <div id="providerJobList" class="provider-job-list"></div>
 </section>
