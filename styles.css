@@ -286,3 +286,14 @@ body.portal-menu-visible{overflow:hidden}
 .notification-bell-icon{font-size:18px;line-height:1}
 .notification-bell-count{right:-3px;top:-4px;min-width:15px;height:15px;padding:0 3px;border-width:1px;font-size:9px;line-height:13px}
 @media(max-width:600px){.notification-bell{width:30px;height:30px;flex-basis:30px;margin-left:3px}.notification-bell-icon{font-size:17px}}
+
+/* Dedicated MUHDORA job history page */
+.job-history-wrap .customer-dashboard{padding:0;background:transparent}
+.job-history-wrap .section-heading{align-items:center;gap:16px}
+.job-history-wrap .section-heading p{margin:7px 0 0;color:#d7e7eb;font-size:13px;line-height:1.5}
+.job-history-tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,.42fr);gap:13px;margin:22px 0 18px}
+.job-history-tools label{display:grid;gap:7px;color:#405267;font-size:12px;font-weight:700}
+.job-history-tools input,.job-history-tools select{width:100%;min-height:48px;padding:12px 14px;border:1px solid #dce4e8;border-radius:10px;background:#fff;color:#102b3d;font:inherit}
+.job-history-wrap .customer-request-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.job-history-wrap .customer-request-list>.provider-job-card{background:#fff}
+@media(max-width:600px){.job-history-tools{grid-template-columns:1fr;gap:10px}.job-history-wrap .customer-request-list{grid-template-columns:1fr}.job-history-wrap .section-heading{align-items:stretch}.job-history-wrap .section-heading .button{width:100%}}
