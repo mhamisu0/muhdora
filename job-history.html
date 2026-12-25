@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1f33">
+<link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css?v=job-history-1">
+<title>Successful Jobs & Job History | MUHDORA</title>
+</head>
+<body class="account-page">
+<header class="topbar"><a class="brand" id="historyBrand" href="./"><span class="brand-mark">M</span><span>MUHDORA<small>SUCCESSFUL JOBS & HISTORY</small></span></a><a class="button secondary" id="historyBack" href="./">Back to dashboard</a></header>
+<main class="account-page-wrap job-history-wrap">
+<section class="customer-dashboard">
+<div class="section-heading"><div><span class="eyebrow">YOUR WORK RECORD</span><h2>Successful jobs & job history</h2><p>Search your jobs here. Results appear below without scrolling through a dashboard.</p></div><button class="button secondary" id="historyRefresh" type="button">Refresh</button></div>
+<div id="historyMessage" class="customer-dashboard-message" role="status">Loading your job history…</div>
+<div id="historySummary" class="customer-overview"></div>
+<div class="job-history-tools">
+<label>Search job history<input id="historySearch" type="search" placeholder="Search service, reference, customer or location"></label>
+<label>Job status<select id="historyStatus"><option value="completed" selected>Successful / completed</option><option value="all">All job history</option><option value="pending">Pending</option><option value="accepted">Accepted</option><option value="in_progress">In progress</option><option value="awaiting_customer_confirmation">Awaiting confirmation</option><option value="declined">Declined</option><option value="cancelled">Cancelled</option></select></label>
+</div>
+<div class="customer-list-heading"><h3 id="historyResultsTitle">Successful jobs</h3><span id="historyResultCount">0 results</span></div>
+<div id="historyResults" class="customer-request-list"></div>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script src="supabase.js"></script><script src="job-history.js"></script>
+</body></html>
