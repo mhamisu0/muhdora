@@ -68,3 +68,13 @@
  .admin-page .admin-stats article{padding:12px 10px}
  .admin-page .admin-table tbody td{grid-template-columns:1fr;gap:5px}
 }
+
+.admin-page .admin-overview-stats{grid-template-columns:repeat(2,minmax(0,1fr));max-width:760px;margin:22px 0 28px}
+.admin-page .admin-overview-stats article{min-height:150px;justify-content:center}
+.admin-page .admin-overview-stats small{display:block;color:#71808d;font-size:12px;margin-top:8px}
+.admin-page .admin-overview-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:22px}
+.admin-page .admin-overview-link{display:flex;flex-direction:column;gap:8px;padding:20px;background:#fff;border:1px solid #e3eaee;border-radius:15px;text-decoration:none;color:#183246;box-shadow:0 5px 18px rgba(11,31,51,.04)}
+.admin-page .admin-overview-link strong{font-size:17px}
+.admin-page .admin-overview-link span{font-size:13px;color:#71808d;line-height:1.5}
+.admin-page .admin-overview-link:hover{border-color:#168b7b;transform:translateY(-1px)}
+@media(max-width:600px){.admin-page .admin-overview-stats{grid-template-columns:1fr 1fr;gap:9px}.admin-page .admin-overview-stats article{min-height:120px;padding:15px 12px}.admin-page .admin-overview-links{grid-template-columns:1fr}}
