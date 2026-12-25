@@ -11,7 +11,7 @@ async function init(){
   const nav=topbar.querySelector(".account-nav")||topbar;
   let button=document.getElementById("notificationBell");
   if(!button){
-   button=document.createElement("a");button.id="notificationBell";button.className="notification-bell";button.href="notifications-page.html";button.setAttribute("aria-label","Notifications");button.innerHTML='<span class="notification-bell-icon" aria-hidden="true">♧</span><span class="notification-bell-count" hidden>0</span>';
+   button=document.createElement("a");button.id="notificationBell";button.className="notification-bell";button.href="notifications-page.html";button.setAttribute("aria-label","Notifications");button.innerHTML='<span class="notification-bell-icon" aria-hidden="true">🔔</span><span class="notification-bell-count" hidden>0</span>';
    nav.append(button);
   }
  }
@@ -22,7 +22,7 @@ async function init(){
   if(!host){host=document.createElement("div");host.id="notificationToastHost";host.className="notification-toast-host";host.setAttribute("aria-live","polite");document.body.append(host);}
   const item=pendingToast;pendingToast=null;
   const card=document.createElement("div");card.className="notification-toast";
-  const icon=document.createElement("span");icon.className="notification-toast-icon";icon.textContent="♧";
+  const icon=document.createElement("span");icon.className="notification-toast-icon";icon.textContent="🔔";
   const body=document.createElement("div");body.className="notification-toast-copy";
   const title=document.createElement("strong");title.textContent=item.title||"MUHDORA notification";
   const message=document.createElement("p");message.textContent=item.message||"You have a new update.";
