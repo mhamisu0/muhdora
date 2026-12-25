@@ -40,6 +40,7 @@
       device_label: (navigator.userAgent || "MUHDORA device").slice(0, 200),
       updated_at: new Date().toISOString()
     }, { onConflict: "endpoint" });
+    if (error?.code === "23505") throw new Error("This browser is already linked to another MUHDORA account. Sign into that account and turn off its phone notifications before enabling this account.");
     if (error) throw error;
   }
 
