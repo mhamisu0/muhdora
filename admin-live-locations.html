@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1f33">
+<link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css?v=notify-compact-1">
+<link rel="stylesheet" href="admin.css?v=overview-1">
+<title>Customer Live Locations | MUHDORA</title>
+</head>
+<body class="admin-page">
+<header class="topbar"><a class="brand" href="./"><span class="brand-mark">M</span><span>MUHDORA<small>ADMINISTRATION</small></span></a><div class="account-nav"><a href="./">Marketplace</a><button class="portal-menu-toggle" id="portalMenuOpen" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="portalDrawer"><span></span><span></span><span></span></button></div></header>
+<div class="portal-menu-backdrop" id="portalMenuBackdrop" hidden></div>
+<aside class="portal-drawer" id="portalDrawer" aria-label="Administrator navigation" aria-hidden="true">
+  <div class="portal-drawer-head"><a class="brand" href="admin.html"><span class="brand-mark">M</span><span>MUHDORA<small>ADMINISTRATION</small></span></a><button class="portal-menu-close" id="portalMenuClose" type="button" aria-label="Close menu">×</button></div>
+  <div class="portal-user"><span class="portal-user-avatar" id="portalUserAvatar">M</span><div><strong id="portalUserName">Administrator</strong><small id="portalUserEmail">Founder control account</small></div></div>
+  <nav class="portal-drawer-links" aria-label="Administrator menu">
+<a href="admin.html" data-menu-link><span>⌂</span>Dashboard / Home</a>
+<a href="admin-jobs.html" data-menu-link><span>▤</span>Manage all jobs</a>
+<a href="job-history.html?status=pending" data-menu-link><span>◷</span>Pending jobs</a>
+<a href="job-history.html?status=completed" data-menu-link><span>✓</span>Successful jobs</a>
+<a href="job-history.html?status=all" data-menu-link><span>▤</span>All job history</a>
+<a href="admin-live-locations.html" data-menu-link><span>⌖</span>Customer live locations</a>
+<a href="admin-providers.html" data-menu-link><span>♙</span>Provider applications</a>
+<a href="./" data-menu-link><span>◇</span>Marketplace</a></nav>
+  <div class="portal-drawer-footer"><a href="notifications-page.html" data-menu-link><span>♧</span>Notifications</a><a href="settings.html" data-menu-link><span>⚙</span>Settings</a><a href="#" id="adminSignOut"><span>↪</span>Logout</a></div>
+</aside>
+<main class="admin-wrap">
+<section class="admin-heading"><div><span class="eyebrow">FOUNDER CONTROL</span><h1>Customer Live Locations</h1><p>Monitor active customer location sharing and control provider access.</p></div></section>
+<p id="adminMessage" class="admin-message" role="status">Checking administrator access…</p>
+<section id="liveLocationsPanel" hidden class="admin-section-card"><div class="admin-list-head"><div><h2>Active customer location shares</h2><p>Customer locations are visible to administrators first. Forward access only to the provider assigned to that request.</p></div><button class="button secondary" id="refreshLiveLocations" type="button">Refresh locations</button></div><div id="liveLocationRows" class="live-location-list"><p>Loading shared locations…</p></div></section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script src="supabase.js"></script><script src="admin-live-locations.js?v=1"></script><script src="portal-menu.js"></script>
+<script src="notifications.js?v=admin-notify-fix-1"></script>
+</body></html>
