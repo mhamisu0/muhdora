@@ -24,13 +24,13 @@
   <div class="portal-drawer-footer"><a href="notifications-page.html" data-menu-link><span>♧</span>Notifications</a><a href="settings.html" data-menu-link><span>⚙</span>Settings</a><a href="#" id="adminSignOut"><span>↪</span>Logout</a></div>
 </aside>
 <main class="admin-wrap">
-<section class="admin-heading"><div><span class="eyebrow">FOUNDER CONTROL</span><h1>Pending Jobs</h1><p>Manage service requests, provider assignments, pricing and job progress.</p></div></section>
+<section class="admin-heading"><div><span class="eyebrow">FOUNDER CONTROL</span><h1>Pending Jobs</h1><p>Manage service requests, provider assignments, pricing and job progress.</p></div><button class="button secondary" id="refreshRequests" type="button">Refresh requests</button></section>
 <p id="adminMessage" class="admin-message" role="status">Checking administrator access…</p>
 <section id="adminPanel" hidden class="admin-panel">
 <div class="admin-list-head"><div><h2>Service requests</h2><p>Search requests, assign approved providers, set prices and update job progress.</p></div><div class="admin-filters"><label>Search<input id="requestSearch" type="search" placeholder="Reference, customer, service, location…"></label><label>Status<select id="statusFilter"><option value="pending" selected>Pending</option></select></label></div></div>
 <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Request</th><th>Customer</th><th>Service & location</th><th>Date submitted</th><th>Status</th><th>Assign provider</th><th>Update</th><th>Agreed price & earnings</th></tr></thead><tbody id="requestRows"><tr><td colspan="8">Loading requests…</td></tr></tbody></table></div></section>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script src="supabase.js"></script><script src="admin-jobs.js?v=2"></script><script src="portal-menu.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script src="supabase.js"></script><script src="admin-jobs.js?v=3"></script><script src="portal-menu.js"></script>
 <script src="notifications.js?v=admin-notify-fix-1"></script>
 <script src="portal-logout.js?v=1"></script>
 </body></html>
