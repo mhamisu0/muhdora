@@ -115,14 +115,6 @@ function renderProviders(){
   });
 }
 
-async function reviewProvider(userId,status,button){
-  button.disabled=true;
-  const {error}=await client.from("provider_profiles").update({status}).eq("user_id",userId);
-  if(error){button.disabled=false;message("Provider review failed: "+error.message);return;}
-  message("Provider application "+status+".");await loadRequests();
-
-}
-
 async function changeStatus(id,status,control) {
   control.disabled=true;
   const {error}=await client.from("service_requests").update({status}).eq("id",id);
@@ -132,22 +124,6 @@ async function changeStatus(id,status,control) {
   updateStats();renderRequests();message("Request status updated to "+(statusNames[status]||status)+".");
 }
 
-
-async function loadLiveLocations(){
- const host=el("liveLocationRows");if(!host)return;
- const {data,error}=await client.from("request_live_locations").select("request_id,customer_id,provider_id,latitude,longitude,accuracy_m,customer_sharing,admin_forwarded,updated_at,expires_at").eq("customer_sharing",true).gt("expires_at",new Date().toISOString()).order("updated_at",{ascending:false});
- host.replaceChildren();if(error){host.textContent="Could not load live locations: "+error.message;return;}
- if(!data?.length){host.textContent="No customers are currently sharing live locations.";return;}
- data.forEach(loc=>{const row=document.createElement("article");row.className="provider-job-card";
- const h=document.createElement("h3");h.textContent="Request "+loc.request_id.slice(0,8);
- const p=document.createElement("p");p.textContent=loc.latitude==null?"Waiting for customer GPS…":"Coordinates: "+loc.latitude.toFixed(6)+", "+loc.longitude.toFixed(6)+" · Accuracy ±"+Math.round(loc.accuracy_m||0)+"m";
- const meta=document.createElement("small");meta.textContent="Last update: "+new Date(loc.updated_at).toLocaleString()+" · "+(loc.admin_forwarded?"Forwarded to provider":"Admin only");
- row.append(h,p,meta);
- if(loc.latitude!=null){const map=document.createElement("a");map.href="https://www.google.com/maps?q="+loc.latitude+","+loc.longitude;map.target="_blank";map.rel="noopener";map.textContent="Open map";row.append(map);}
- const b=document.createElement("button");b.type="button";b.className="button "+(loc.admin_forwarded?"secondary":"primary");b.textContent=loc.admin_forwarded?"Stop provider access":"Forward to assigned provider";
- b.disabled=!loc.provider_id||loc.latitude==null;b.addEventListener("click",async()=>{b.disabled=true;const {data,error}=await client.rpc("admin_set_live_location_forwarding",{p_request_id:loc.request_id,p_forward:!loc.admin_forwarded});if(error){message("Could not update provider access: "+error.message);b.disabled=false;return;}if(data!==true){message("No active shared location was found to update. Refresh and try again.");b.disabled=false;return;}message(loc.admin_forwarded?"Provider access stopped.":"Live location forwarded to assigned provider.");loadLiveLocations();});
- row.append(b);host.append(row);});
-}
 
 async function start() {
   if(!client){message("Secure connection unavailable. Please try again later.");return;}
