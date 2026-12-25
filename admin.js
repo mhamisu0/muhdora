@@ -12,15 +12,7 @@ const dateText = value => value ? new Date(value).toLocaleString() : "—";
 
 function money(value) { return "₦"+Number(value||0).toLocaleString("en-NG",{maximumFractionDigits:2}); }
 
-function updateStats() {
-  el("totalRequests").textContent = requests.length;
-  el("pendingRequests").textContent = requests.filter(r=>r.status==="pending").length;
-  el("progressRequests").textContent = requests.filter(r=>r.status==="in_progress").length;
-  el("completedRequests").textContent = requests.filter(r=>r.status==="completed").length;
-  el("recordedJobValue").textContent = money(earnings.reduce((sum,e)=>sum+Number(e.job_value||0),0));
-  el("recordedCommission").textContent = money(earnings.reduce((sum,e)=>sum+Number(e.platform_commission||0),0));
-  el("recordedProviderEarnings").textContent = money(earnings.reduce((sum,e)=>sum+Number(e.provider_net||0),0));
-}
+function updateStats() { /* Job metrics are intentionally kept off the founder overview. */ }
 
 function renderRequests() {
   const filter = el("statusFilter").value;
@@ -67,9 +59,6 @@ async function loadRequests() {
   const {data,error}=await client.from("service_requests").select("*").order("created_at",{ascending:false});
   if(error){console.error(error);message("Could not load requests: "+error.message);return;}
   requests=data||[];
-  const {data:earningData,error:earningError}=await client.from("provider_earnings").select("job_value,platform_commission,provider_net,status").eq("status","earned");
-  if(earningError){message("Requests loaded, but earnings summary could not be loaded: "+earningError.message);return;}
-  earnings=earningData||[];
   const {data:rateData,error:rateError}=await client.from("commission_rates").select("job_value,min_job_value,max_job_value,commission_amount,commission_percent").eq("active",true).order("min_job_value");
   if(rateError){message("Requests loaded, but commission rates could not be loaded: "+rateError.message);return;}
   commissionRates=rateData||[];
