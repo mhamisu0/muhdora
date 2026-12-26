@@ -3,7 +3,7 @@ const el = id => document.getElementById(id);
 let currentUser = null;
 let providerProfile = null;
 let jobs = [];
-let earnings = [];
+let earnings = [];\nlet payoutRequests = [];
 let forwardedLocations = [];
 let jobSearch = "";
 let jobFilter = "all";
@@ -55,6 +55,7 @@ async function loadJobs(){
   if(earningError){el("providerMessage").textContent="Jobs loaded, but earnings could not be loaded: "+earningError.message;return;}
   earnings=earningData||[];
   el("providerEarningsTotal").textContent="₦"+earnings.reduce((sum,e)=>sum+Number(e.provider_net||0),0).toLocaleString("en-NG");
+  await loadPayouts();
   el("providerJobTotal").textContent=jobs.length;
   el("providerJobPending").textContent=jobs.filter(j=>j.status==="pending").length;
   el("providerJobProgress").textContent=jobs.filter(j=>j.status==="in_progress").length;
@@ -62,7 +63,46 @@ async function loadJobs(){
   renderJobs();el("providerMessage").textContent="Approved provider account. "+jobs.length+" assigned job(s) loaded.";
 }
 
-function renderJobs(){
+async function loadPayouts(){
+  const {data,error}=await client.from("provider_payout_requests").select("id,amount,bank_name,bank_code,account_number,account_name,status,admin_note,created_at,processed_at").eq("provider_id",currentUser.id).order("created_at",{ascending:false});
+  if(error){el("payoutMessage").textContent="Could not load payout history: "+error.message;return;}
+  payoutRequests=data||[];
+  const earned=earnings.reduce((s,e)=>s+Number(e.provider_net||0),0);
+  const reserved=payoutRequests.filter(p=>["requested","approved","processing","paid"].includes(p.status)).reduce((s,p)=>s+Number(p.amount||0),0);
+  const available=Math.max(0,earned-reserved);
+  el("payoutEarned").textContent="₦"+earned.toLocaleString("en-NG");
+  el("payoutReserved").textContent="₦"+reserved.toLocaleString("en-NG");
+  el("payoutAvailable").textContent="₦"+available.toLocaleString("en-NG");
+  el("payoutAmount").max=available.toFixed(2);
+  const history=el("providerPayoutHistory");history.replaceChildren();
+  if(!payoutRequests.length){const p=document.createElement("p");p.className="provider-empty";p.textContent="You have not made a withdrawal request yet.";history.append(p);return;}
+  payoutRequests.forEach(item=>{
+    const card=document.createElement("article");card.className="provider-job-card";
+    const title=document.createElement("h3");title.textContent="₦"+Number(item.amount).toLocaleString("en-NG")+" · "+String(item.status).toUpperCase();card.append(title);
+    const bank=document.createElement("p");bank.textContent=(item.bank_name||"Bank")+" · Account ending "+String(item.account_number).slice(-4);card.append(bank);
+    const date=document.createElement("small");date.textContent="Requested "+new Date(item.created_at).toLocaleString();card.append(date);
+    if(item.admin_note){const note=document.createElement("p");note.textContent="MUHDORA note: "+item.admin_note;card.append(note);}
+    history.append(card);
+  });
+}
+async function submitPayoutRequest(event){
+  event.preventDefault();
+  const button=el("payoutSubmit"),amount=Number(el("payoutAmount").value);
+  if(!Number.isFinite(amount)||amount<=0){el("payoutMessage").textContent="Enter a valid amount.";return;}
+  button.disabled=true;el("payoutMessage").textContent="Submitting your secure request…";
+  const {data,error}=await client.rpc("provider_request_payout",{
+    p_amount:amount,p_bank_code:el("payoutBankCode").value.trim(),
+    p_account_number:el("payoutAccountNumber").value.trim(),
+    p_account_name:el("payoutAccountName").value.trim()||null,
+    p_bank_name:el("payoutBankName").value.trim()
+  });
+  button.disabled=false;
+  if(error){el("payoutMessage").textContent="Request not submitted: "+error.message;return;}
+  el("payoutRequestForm").reset();el("payoutMessage").textContent="Payout request submitted for founder review. No transfer has been made.";
+  await loadPayouts();
+}
+el("payoutRequestForm")?.addEventListener("submit",submitPayoutRequest);
+\nfunction renderJobs(){
   const list=el("providerJobList");list.replaceChildren();
   if(!jobs.length){const p=document.createElement("p");p.className="provider-empty";p.textContent="No jobs have been assigned to you yet. Check back later.";list.append(p);return;}
   const filtered=jobs.filter(job=>{
