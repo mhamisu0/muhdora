@@ -55,7 +55,7 @@ async function loadJobs(){
   if(earningError){el("providerMessage").textContent="Jobs loaded, but earnings could not be loaded: "+earningError.message;return;}
   earnings=earningData||[];
   el("providerEarningsTotal").textContent="₦"+earnings.reduce((sum,e)=>sum+Number(e.provider_net||0),0).toLocaleString("en-NG");
-  await loadPayouts();
+  await loadPayouts();\n  await loadPayoutBanks();
   el("providerJobTotal").textContent=jobs.length;
   el("providerJobPending").textContent=jobs.filter(j=>j.status==="pending").length;
   el("providerJobProgress").textContent=jobs.filter(j=>j.status==="in_progress").length;
@@ -85,6 +85,24 @@ async function loadPayouts(){
     history.append(card);
   });
 }
+async function loadPayoutBanks(){
+  const select=el("payoutBank");
+  select.innerHTML='<option value="">Loading supported banks…</option>';
+  const {data,error}=await client.functions.invoke("provider-payout-support",{body:{action:"list_banks"}});
+  if(error||!Array.isArray(data?.banks)){select.innerHTML='<option value="">Banks unavailable — refresh and try again</option>';el("payoutMessage").textContent="Could not load bank list: "+(data?.error||error?.message||"Unknown error");return;}
+  select.innerHTML='<option value="">Choose your bank</option>';
+  data.banks.sort((a,b)=>a.name.localeCompare(b.name)).forEach(bank=>{const option=document.createElement("option");option.value=bank.code;option.textContent=bank.name;option.dataset.name=bank.name;select.append(option);});
+}
+async function verifyPayoutAccount(){
+  const bank=el("payoutBank").selectedOptions[0],account=el("payoutAccountNumber").value.trim(),button=el("verifyPayoutAccount");
+  if(!bank?.value||!/^\\d{10}$/.test(account)){el("payoutMessage").textContent="Choose a bank and enter the 10-digit account number first.";return;}
+  button.disabled=true;button.textContent="Verifying…";el("payoutMessage").textContent="Checking account details with Monnify…";
+  const {data,error}=await client.functions.invoke("provider-payout-support",{body:{action:"verify_account",accountNumber:account,bankCode:bank.value}});
+  button.disabled=false;button.textContent="Verify bank account";
+  if(error||!data?.accountName){el("payoutAccountName").value="";el("payoutMessage").textContent="Account verification failed: "+(data?.error||error?.message||"Check the details.");return;}
+  el("payoutAccountName").value=data.accountName;el("payoutMessage").textContent="Bank account verified successfully.";
+}
+el("verifyPayoutAccount")?.addEventListener("click",verifyPayoutAccount);
 async function submitPayoutRequest(event){
   event.preventDefault();
   const button=el("payoutSubmit"),amount=Number(el("payoutAmount").value);
