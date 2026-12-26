@@ -29,6 +29,27 @@ async function load(){
  const list=el("requestList");list.replaceChildren();
  if(!rows.length){const p=document.createElement("p");p.className="provider-empty";p.textContent="You have not submitted a service request yet.";list.append(p);}
  for(const r of rows){const card=document.createElement("article");card.className="provider-job-card";card.id="request-"+r.id;const h=document.createElement("div");h.className="provider-job-heading";const title=document.createElement("h3");title.textContent=r.category||"Service request";const badge=document.createElement("span");badge.className="status-pill status-"+r.status;badge.textContent=labels[r.status]||r.status;h.append(title,badge);const p=document.createElement("p");p.textContent=r.details||"";const meta=document.createElement("small");meta.className="provider-job-meta";meta.textContent=[r.location,r.area,r.neighborhood,r.landmark?"Near "+r.landmark:"",new Date(r.created_at).toLocaleString()].filter(Boolean).join(" · ");card.append(h,p,meta);
+ const stages=["Request submitted","Provider accepted","Work started","Review completed work","Completed"];
+ const stageIndex=({pending:0,accepted:1,in_progress:2,awaiting_customer_confirmation:3,completed:4})[r.status];
+ if(stageIndex!==undefined){
+  const timeline=document.createElement("ol");timeline.className="request-progress-timeline";timeline.setAttribute("aria-label","Service request progress");
+  stages.forEach((stage,index)=>{
+   const item=document.createElement("li");item.className="request-progress-step "+(index<stageIndex?"is-complete":index===stageIndex?"is-current":"is-upcoming");
+   const marker=document.createElement("span");marker.className="request-progress-marker";marker.setAttribute("aria-hidden","true");
+   const copy=document.createElement("span");copy.className="request-progress-copy";
+   const name=document.createElement("strong");name.textContent=stage;
+   const state=document.createElement("small");state.textContent=index<stageIndex?"Done":index===stageIndex?"Current stage":"Not reached yet";
+   copy.append(name,state);item.append(marker,copy);timeline.append(item);
+  });
+  card.append(timeline);
+ }else if(["declined","cancelled"].includes(r.status)){
+  const terminal=document.createElement("p");terminal.className="request-terminal-state";terminal.textContent=r.status==="declined"?"This request was declined by the provider.":"This request has been cancelled.";card.append(terminal);
+ }
+ if(r.status==="awaiting_customer_confirmation"){
+  const confirm=document.createElement("button");confirm.type="button";confirm.className="button primary";confirm.textContent="Confirm work completed";
+  confirm.onclick=async()=>{if(!window.confirm("Have you checked the work and are satisfied that it is complete?"))return;confirm.disabled=true;const {data:{session}}=await client.auth.getSession();if(!session){confirm.disabled=false;el("requestMessage").textContent="Please sign in again.";return;}const {error}=await client.from("service_requests").update({status:"completed"}).eq("id",r.id).eq("user_id",session.user.id).eq("status","awaiting_customer_confirmation");if(error){confirm.disabled=false;el("requestMessage").textContent="Could not confirm completion. Please refresh and try again.";return;}el("requestMessage").textContent="Thank you. Your request is now marked completed.";await load();};
+  card.append(confirm);
+ }
  if(["accepted","in_progress"].includes(r.status)&&r.provider_id){const b=document.createElement("button");b.type="button";b.className="button primary";b.textContent="Share live location";b.onclick=()=>startSharing(r.id,b);const {data:loc}=await client.from("request_live_locations").select("customer_sharing,expires_at").eq("request_id",r.id).maybeSingle();const sharingIsActive=!!loc?.customer_sharing&&(!loc.expires_at||new Date(loc.expires_at).getTime()>Date.now());if(sharingIsActive){b.textContent="Stop sharing location";b.onclick=()=>stopSharing(r.id,b);}card.append(b);}
  list.append(card);}
  el("requestMessage").textContent=rows.length+" request(s) found.";if(location.hash)setTimeout(()=>document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView({behavior:"smooth",block:"center"}),120);
