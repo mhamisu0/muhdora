@@ -18,8 +18,9 @@ async function load(){
  const {data:{session},error}=await client.auth.getSession();if(error||!session){location.replace("login.html?type=customer");return;}
  const {data:profile,error:profileError}=await client.from("profiles").select("account_type").eq("id",session.user.id).maybeSingle();
  const {data:admin}=await client.from("admin_users").select("user_id").eq("user_id",session.user.id).maybeSingle();
- if(admin || profile?.account_type!=="customer"){location.replace("switch-account.html?portal=customer");return;}
  if(profileError){el("requestMessage").textContent="We could not verify your customer account. Please refresh.";return;}
+ if(admin){location.replace("switch-account.html?portal=customer&from=admin");return;}
+ if(profile?.account_type!=="customer"){location.replace("switch-account.html?portal=customer&from=provider");return;}
  el("requestMessage").textContent="Loading your requests...";
  const {data,error:err}=await client.from("service_requests").select("id,category,location,area,neighborhood,landmark,details,preferred_date,status,created_at,provider_id").eq("user_id",session.user.id).order("created_at",{ascending:false});
  if(err){el("requestMessage").textContent="Could not load your requests. Please refresh.";return;}
