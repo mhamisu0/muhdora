@@ -164,10 +164,21 @@ function renderJobs(){
   if(location.hash)setTimeout(()=>document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView({behavior:"smooth",block:"center"}),120);
 }
 async function updateJob(id,status,button){
+  const confirmations={
+    declined:"Are you sure you want to decline this job? MUHDORA will update the customer and admin.",
+    awaiting_customer_confirmation:"Confirm that the work is finished and ready for the customer to review."
+  };
+  if(confirmations[status]&&!window.confirm(confirmations[status]))return;
+  const originalLabel=button.textContent;
   button.disabled=true;
+  button.textContent=status==="accepted"?"Accepting…":status==="in_progress"?"Starting…":status==="declined"?"Declining…":"Updating…";
   const {error}=await client.from("service_requests").update({status}).eq("id",id).eq("provider_id",currentUser.id);
-  if(error){button.disabled=false;el("providerMessage").textContent="Could not update job: "+error.message;return;}
-  el("providerMessage").textContent="Job updated.";
+  if(error){
+    button.disabled=false;button.textContent=originalLabel;
+    el("providerMessage").textContent="Could not update job: "+error.message;
+    return;
+  }
+  el("providerMessage").textContent=status==="awaiting_customer_confirmation"?"Work marked finished. The customer has been asked to confirm completion.":status==="declined"?"Job declined. MUHDORA has been notified.":"Job updated successfully.";
   await loadJobs();
 }
 el("providerForm").addEventListener("submit",submitProviderApplication);
