@@ -214,6 +214,25 @@ async function loadCustomerRequests() {
     const meta = document.createElement("p"); meta.className = "customer-request-meta"; meta.textContent = "Location: " + [request.location,request.area,request.neighborhood,request.landmark ? "Near "+request.landmark : ""].filter(Boolean).join(" · ") + " · Preferred date: " + (request.preferred_date || "Not specified"); card.append(meta);
     const ref = document.createElement("p"); ref.className = "customer-request-ref"; ref.textContent = "Reference: " + request.id; card.append(ref);
     const progress = document.createElement("p"); progress.className = "customer-request-progress"; progress.textContent = labels[request.status] || "Status update"; card.append(progress);
+    const timeline = document.createElement("ol"); timeline.className = "request-progress-timeline"; timeline.setAttribute("aria-label", "Service request progress");
+    const stages = ["Request submitted", "Provider accepted", "Work started", "Review the completed work", "Completed"];
+    const stageIndex = ({ pending: 0, accepted: 1, in_progress: 2, awaiting_customer_confirmation: 3, completed: 4 })[request.status];
+    if (stageIndex !== undefined) {
+      stages.forEach((stage, index) => {
+        const item = document.createElement("li");
+        item.className = "request-progress-step " + (index < stageIndex ? "is-complete" : index === stageIndex ? "is-current" : "is-upcoming");
+        const marker = document.createElement("span"); marker.className = "request-progress-marker"; marker.setAttribute("aria-hidden", "true");
+        const copy = document.createElement("span"); copy.className = "request-progress-copy";
+        const name = document.createElement("strong"); name.textContent = stage;
+        const state = document.createElement("small"); state.textContent = index < stageIndex ? "Done" : index === stageIndex ? "Current stage" : "Not reached yet";
+        copy.append(name, state); item.append(marker, copy); timeline.append(item);
+      });
+      card.append(timeline);
+    } else {
+      const terminal = document.createElement("p"); terminal.className = "request-terminal-state";
+      terminal.textContent = request.status === "declined" ? "This request was declined by the provider. You can submit a new request if you still need this service." : "This request has been cancelled.";
+      card.append(terminal);
+    }
     const provider = document.createElement("p"); provider.className = "customer-request-meta"; provider.textContent = request.provider_id ? "A service provider has been assigned to your request." : "A service provider has not yet been assigned."; card.append(provider);
     if (["accepted","in_progress"].includes(request.status) && request.provider_id) { const locationLink = document.createElement("a"); locationLink.className = "button primary"; locationLink.href = "requests.html"; locationLink.textContent = "Share live location"; locationLink.setAttribute("aria-label", "Open this request to share your live location"); card.append(locationLink); }
     if(request.provider_arrived_at){const arrival=document.createElement("p");arrival.className="customer-request-progress";arrival.textContent="Provider arrival: "+(request.provider_arrival_location||"Location shared")+(request.provider_arrival_note?" · "+request.provider_arrival_note:"")+" · "+new Date(request.provider_arrived_at).toLocaleString();card.append(arrival);}
