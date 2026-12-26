@@ -15,7 +15,11 @@ async function startSharing(requestId,button){
 }
 async function stopSharing(id,button){stopWatch();const {error}=await client.from("request_live_locations").update({customer_sharing:false,latitude:null,longitude:null,expires_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq("request_id",id);if(error){el("requestMessage").textContent="Could not stop sharing: "+error.message;return;}activeRequest=null;button.textContent="Share live location";button.onclick=()=>startSharing(id,button);el("requestMessage").textContent="Live location sharing stopped.";}
 async function load(){
- const {data:{session},error}=await client.auth.getSession();if(error||!session){location.replace("login.html");return;}
+ const {data:{session},error}=await client.auth.getSession();if(error||!session){location.replace("login.html?type=customer");return;}
+ const {data:profile,error:profileError}=await client.from("profiles").select("account_type").eq("id",session.user.id).maybeSingle();
+ const {data:admin}=await client.from("admin_users").select("user_id").eq("user_id",session.user.id).maybeSingle();
+ if(admin || profile?.account_type!=="customer"){location.replace("switch-account.html?portal=customer");return;}
+ if(profileError){el("requestMessage").textContent="We could not verify your customer account. Please refresh.";return;}
  el("requestMessage").textContent="Loading your requests...";
  const {data,error:err}=await client.from("service_requests").select("id,category,location,area,neighborhood,landmark,details,preferred_date,status,created_at,provider_id").eq("user_id",session.user.id).order("created_at",{ascending:false});
  if(err){el("requestMessage").textContent="Could not load your requests. Please refresh.";return;}
