@@ -42,7 +42,7 @@ function renderRequests() {
     assignTd.append(assign);tr.append(assignTd);
     const actionTd=document.createElement("td");actionTd.dataset.label="Update status";
     const select=document.createElement("select");select.setAttribute("aria-label","Update status for request "+r.id);
-    Object.entries(statusNames).forEach(([value,label])=>{const option=document.createElement("option");option.value=value;option.textContent=label;option.selected=value===r.status;if(["completed","cancelled","declined"].includes(value)&&r.status==="awaiting_customer_confirmation")option.disabled=true;if(["completed","cancelled","declined"].includes(r.status)&&value!==r.status)option.disabled=true;select.append(option);});
+    Object.entries(statusNames).forEach(([value,label])=>{const option=document.createElement("option");option.value=value;option.textContent=label;option.selected=value===r.status;if(value!=="cancelled"&&value!==r.status)option.disabled=true;if(r.status==="awaiting_customer_confirmation"||["completed","cancelled","declined"].includes(r.status))option.disabled=value!==r.status;select.append(option);});
     select.addEventListener("change",()=>changeStatus(r.id,select.value,select));
     actionTd.append(select);tr.append(actionTd);
     const pricingTd=document.createElement("td");pricingTd.dataset.label="Agreed price & earnings";
