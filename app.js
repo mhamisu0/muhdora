@@ -139,12 +139,12 @@ function applyAccess(isMember) {
   if (customerHomeHub) customerHomeHub.hidden = !isMember;
   if (marketplaceHero) marketplaceHero.hidden = isMember;
   if (isMember) loadCustomerRequests();
+  const openBooking = isMember && !!requestedService && services.some(item => item[1] === requestedService);
   renderServices(isMember);
   if (openBooking && categorySelect) { categorySelect.value = requestedService; setTimeout(() => requestSection?.scrollIntoView({behavior:"smooth",block:"start"}), 180); }
   if (mainNav) mainNav.hidden = !isMember;
   if (howSection) howSection.hidden = isMember;
   if (servicesSection) servicesSection.hidden = isMember;
-  const openBooking = isMember && !!requestedService && services.some(item => item[1] === requestedService);
   if (requestSection) requestSection.hidden = !openBooking;
   if (requestForm) requestForm.hidden = !isMember;
   if (requestAccessMessage) requestAccessMessage.hidden = isMember;
