@@ -42,7 +42,7 @@ function renderRequests() {
     assignTd.append(assign);tr.append(assignTd);
     const actionTd=document.createElement("td");actionTd.dataset.label="Update status";
     const select=document.createElement("select");select.setAttribute("aria-label","Update status for request "+r.id);
-    Object.entries(statusNames).forEach(([value,label])=>{const option=document.createElement("option");option.value=value;option.textContent=label;option.selected=value===r.status;select.append(option);});
+    Object.entries(statusNames).forEach(([value,label])=>{const option=document.createElement("option");option.value=value;option.textContent=label;option.selected=value===r.status;if(value==="completed"&&r.status!=="awaiting_customer_confirmation")option.disabled=true;select.append(option);});
     select.addEventListener("change",()=>changeStatus(r.id,select.value,select));
     actionTd.append(select);tr.append(actionTd);
     const pricingTd=document.createElement("td");pricingTd.dataset.label="Agreed price & earnings";
