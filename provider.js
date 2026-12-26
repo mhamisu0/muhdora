@@ -104,11 +104,14 @@ async function verifyPayoutAccount(){
   if(error||!data?.accountName){el("payoutAccountName").value="";el("payoutMessage").textContent="Account verification failed: "+(data?.error||error?.message||"Check the details.");return;}
   el("payoutAccountName").value=data.accountName;el("payoutMessage").textContent="Bank account verified successfully.";
 }
-el("verifyPayoutAccount")?.addEventListener("click",verifyPayoutAccount);\nel("payoutBank")?.addEventListener("change",()=>{el("payoutAccountName").value="";});\nel("payoutAccountNumber")?.addEventListener("input",()=>{el("payoutAccountName").value="";});
+el("verifyPayoutAccount")?.addEventListener("click",verifyPayoutAccount);
+el("payoutBank")?.addEventListener("change",()=>{el("payoutAccountName").value="";});
+el("payoutAccountNumber")?.addEventListener("input",()=>{el("payoutAccountName").value="";});
 async function submitPayoutRequest(event){
   event.preventDefault();
   const button=el("payoutSubmit"),amount=Number(el("payoutAmount").value);
-  if(!Number.isFinite(amount)||amount<=0){el("payoutMessage").textContent="Enter a valid amount.";return;}\n  if(!el("payoutBank").value||!el("payoutAccountName").value.trim()){el("payoutMessage").textContent="Select a bank and verify the account name before submitting.";return;}
+  if(!Number.isFinite(amount)||amount<=0){el("payoutMessage").textContent="Enter a valid amount.";return;}
+  if(!el("payoutBank").value||!el("payoutAccountName").value.trim()){el("payoutMessage").textContent="Select a bank and verify the account name before submitting.";return;}
   button.disabled=true;el("payoutMessage").textContent="Submitting your secure request…";
   const {data,error}=await client.rpc("provider_request_payout",{
     p_amount:amount,p_bank_code:el("payoutBank").value,
