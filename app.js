@@ -142,7 +142,7 @@ function applyAccess(isMember) {
   const openBooking = isMember && !!requestedService && services.some(item => item[1] === requestedService);
   renderServices(isMember);
   if (openBooking && categorySelect) { categorySelect.value = requestedService; setTimeout(() => requestSection?.scrollIntoView({behavior:"smooth",block:"start"}), 180); }
-  if (mainNav) mainNav.hidden = !isMember;
+  if (mainNav) mainNav.hidden = true;
   if (howSection) howSection.hidden = isMember;
   if (servicesSection) servicesSection.hidden = isMember;
   if (requestSection) requestSection.hidden = !openBooking;
