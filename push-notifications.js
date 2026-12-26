@@ -3,6 +3,7 @@
   if (!client) return;
 
   const VAPID_PUBLIC_KEY = "BL5ayNvWQMEkEkbXSI9rR1zbEzwySPBG4m8xjUM-k0-VqwqupmeFQIszKVHA1_tbMMs071XZE2pua6vxQxCCmKI";
+  if (!document.body.classList.contains("settings-page")) return;
   const main = document.querySelector("main");
   if (!main) return;
 
