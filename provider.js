@@ -5,6 +5,7 @@ let providerProfile = null;
 let jobs = [];
 let earnings = [];
 let payoutRequests = [];
+let payoutBanksLoaded = false;
 let forwardedLocations = [];
 let jobSearch = "";
 let jobFilter = "all";
@@ -94,6 +95,7 @@ async function loadPayoutBanks(){
   if(error||!Array.isArray(data?.banks)){select.innerHTML='<option value="">Banks unavailable — refresh and try again</option>';el("payoutMessage").textContent="Could not load bank list: "+(data?.error||error?.message||"Unknown error");return;}
   select.innerHTML='<option value="">Choose your bank</option>';
   data.banks.sort((a,b)=>a.name.localeCompare(b.name)).forEach(bank=>{const option=document.createElement("option");option.value=bank.code;option.textContent=bank.name;option.dataset.name=bank.name;select.append(option);});
+  payoutBanksLoaded=true;
 }
 async function verifyPayoutAccount(){
   const bank=el("payoutBank").selectedOptions[0],account=el("payoutAccountNumber").value.trim(),button=el("verifyPayoutAccount");
