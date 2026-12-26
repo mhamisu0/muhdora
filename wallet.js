@@ -2,7 +2,7 @@
  const client=window.muhdoraSupabase;
  const el=id=>document.getElementById(id);
  const money=n=>"₦"+Number(n||0).toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2});
- const panel=el("walletPanel");if(!panel||!client)return;
+ const panel=el("walletPanel");if(!panel)return;if(!client){location.replace("login.html?type=customer");return;}
  let busy=false;
  let redirecting=false;
 
