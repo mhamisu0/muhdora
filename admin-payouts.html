@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1f33"><link rel="icon" href="icon.svg"><link rel="stylesheet" href="styles.css?v=payout-admin-1"><link rel="stylesheet" href="admin.css?v=payout-admin-1"><title>Provider Payouts | MUHDORA</title></head>
+<body class="admin-page">
+<header class="topbar"><a class="brand" href="admin.html"><span class="brand-mark">M</span><span>MUHDORA<small>FOUNDER CONTROL</small></span></a><div class="account-nav"><a href="./">Marketplace</a></div></header>
+<main class="admin-wrap">
+<section class="admin-heading"><div><span class="eyebrow">FOUNDER CONTROL</span><h1>Provider payouts</h1><p>Review withdrawal requests and record verified transfer outcomes. This page does not initiate bank transfers.</p></div><button class="button secondary" id="refreshPayouts" type="button">Refresh</button></section>
+<p id="payoutAdminMessage" class="admin-message" role="status">Checking administrator access…</p>
+<section id="payoutAdminPanel" hidden class="admin-section-card">
+<div class="admin-stats"><article><span>Requested</span><strong id="payoutCountRequested">0</strong></article><article><span>Approved</span><strong id="payoutCountApproved">0</strong></article><article><span>Processing</span><strong id="payoutCountProcessing">0</strong></article><article><span>Paid</span><strong id="payoutCountPaid">0</strong></article></div>
+<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Provider</th><th>Amount</th><th>Bank details</th><th>Requested</th><th>Status</th><th>Founder action</th></tr></thead><tbody id="payoutAdminRows"><tr><td colspan="6">Loading…</td></tr></tbody></table></div>
+</section></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script src="supabase.js"></script><script src="admin-payouts.js?v=1"></script>
+</body></html>
