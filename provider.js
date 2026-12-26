@@ -89,6 +89,7 @@ async function loadPayouts(){
   });
 }
 async function loadPayoutBanks(){
+  if(payoutBanksLoaded)return;
   const select=el("payoutBank");
   select.innerHTML='<option value="">Loading supported banks…</option>';
   const {data,error}=await client.functions.invoke("provider-payout-support",{body:{action:"list_banks"}});
@@ -144,13 +145,17 @@ function renderJobs(){
     const live=forwardedLocations.find(x=>x.request_id===job.id);
     if(live&&live.latitude!=null){const link=document.createElement("a");link.href="https://www.google.com/maps?q="+live.latitude+","+live.longitude;link.target="_blank";link.rel="noopener";link.className="button primary";link.textContent="Open customer live location";const note=document.createElement("small");note.textContent="Customer shared location · Updated "+new Date(live.updated_at).toLocaleTimeString();card.append(link,note);}
     const detail=document.createElement("p");detail.textContent=job.details;card.append(detail);
-    const meta=document.createElement("div");meta.className="provider-job-meta";meta.textContent="Location: "+[job.location,job.area,job.neighborhood,job.landmark ? "Near "+job.landmark : ""].filter(Boolean).join(" · ")+" · Preferred date: "+safeText(job.preferred_date)+" · Customer: "+safeText(job.contact_name)+" · Phone: "+safeText(job.phone);card.append(meta);
+    const address=[job.location,job.area,job.neighborhood,job.landmark ? "Near "+job.landmark : ""].filter(Boolean).join(" · ");
+    const meta=document.createElement("div");meta.className="provider-job-meta";meta.textContent="Location: "+(address||"—")+" · Preferred date: "+safeText(job.preferred_date)+" · Customer: "+safeText(job.contact_name);card.append(meta);
+    if(job.provider_arrived_at){const arrival=document.createElement("p");arrival.className="provider-job-meta";arrival.textContent="Arrival recorded: "+safeText(job.provider_arrival_location)+" · "+new Date(job.provider_arrived_at).toLocaleString()+(job.provider_arrival_note?" · "+job.provider_arrival_note:"");card.append(arrival);}
     if(job.agreed_job_value!=null){
       const price=document.createElement("p");price.className="provider-job-meta";
       price.textContent="Agreed job value: ₦"+Number(job.agreed_job_value).toLocaleString("en-NG")+" · MUHDORA commission: ₦"+Number(job.platform_commission).toLocaleString("en-NG")+" · Your expected earnings: ₦"+Number(job.provider_earnings).toLocaleString("en-NG");
       card.append(price);
     }
     const actions=document.createElement("div");actions.className="provider-job-actions";
+    if(job.phone){const call=document.createElement("a");call.className="button secondary";call.href="tel:"+String(job.phone).replace(/[^+0-9]/g,"");call.textContent="Call customer";actions.append(call);}
+    if(address){const directions=document.createElement("a");directions.className="button secondary";directions.href="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(address);directions.target="_blank";directions.rel="noopener";directions.textContent="Get directions";actions.append(directions);}
     const choices=job.status==="pending"?[["accepted","Accept job"],["declined","Decline job"]]:job.status==="accepted"?[["in_progress","Start job"],["declined","Decline job"]]:job.status==="in_progress"?[["awaiting_customer_confirmation","Mark work finished"]]:[];
     choices.forEach(([status,label])=>{const button=document.createElement("button");button.type="button";button.className="button "+(status==="declined"?"secondary":"primary");button.textContent=label;button.addEventListener("click",()=>updateJob(job.id,status,button));actions.append(button);});
     if(job.status==="accepted" || job.status==="in_progress"){const arrived=document.createElement("button");arrived.type="button";arrived.className="button secondary";arrived.textContent=job.provider_arrived_at?"Update arrival details":"Record arrival";arrived.addEventListener("click",()=>recordArrival(job,arrived));actions.append(arrived);}
