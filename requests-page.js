@@ -5,6 +5,7 @@ let watchId=null,activeRequest=null,writeTimer=null,lastPosition=null;
 const stopWatch=()=>{if(watchId!==null)navigator.geolocation.clearWatch(watchId);watchId=null;if(writeTimer)clearInterval(writeTimer);writeTimer=null;};
 async function savePosition(){if(!activeRequest||!lastPosition)return;const p=lastPosition.coords;const {error}=await client.from("request_live_locations").update({latitude:p.latitude,longitude:p.longitude,accuracy_m:p.accuracy,updated_at:new Date().toISOString(),expires_at:new Date(Date.now()+30*60*1000).toISOString()}).eq("request_id",activeRequest);if(error)el("requestMessage").textContent="Location update paused: "+error.message;}
 async function startSharing(requestId,button){
+ if(activeRequest && activeRequest!==requestId){el("requestMessage").textContent="You are already sharing your location for another request. Stop that sharing session first.";return;}
  if(!navigator.geolocation){el("requestMessage").textContent="Live location is not supported by this browser.";return;}
  if(!confirm("Share your live location with MUHDORA? The admin will see it first and can choose to share it with your assigned provider. Sharing stops when the job ends or you stop it."))return;
  button.disabled=true;activeRequest=requestId;
@@ -24,7 +25,9 @@ async function load(){
  el("requestMessage").textContent="Loading your requests...";
  const {data,error:err}=await client.from("service_requests").select("id,category,location,area,neighborhood,landmark,details,preferred_date,status,created_at,provider_id").eq("user_id",session.user.id).order("created_at",{ascending:false});
  if(err){el("requestMessage").textContent="Could not load your requests. Please refresh.";return;}
- const rows=data||[],count=s=>rows.filter(r=>r.status===s).length;
+ const rows=data||[];
+ if(activeRequest && !rows.some(r=>r.id===activeRequest && ["accepted","in_progress"].includes(r.status))){stopWatch();activeRequest=null;lastPosition=null;}
+ const count=s=>rows.filter(r=>r.status===s).length;
  el("requestSummary").innerHTML=[["Total requests",rows.length],["In progress",rows.filter(r=>["accepted","in_progress"].includes(r.status)).length],["Needs attention",count("awaiting_customer_confirmation")],["Completed",count("completed")]].map(([a,b])=>'<article class="customer-overview-card"><span>'+a+'</span><strong>'+b+'</strong></article>').join("");
  const list=el("requestList");list.replaceChildren();
  if(!rows.length){const p=document.createElement("p");p.className="provider-empty";p.textContent="You have not submitted a service request yet.";list.append(p);}
