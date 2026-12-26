@@ -1,0 +1,11 @@
+/* MUHDORA provider portal visual system */
+.provider-jobs-panel,.provider-application,.provider-status-card{background:transparent}
+.provider-job-card,.provider-empty,.provider-form-card,.provider-status-card{border:1px solid #e3ebef;border-radius:18px;box-shadow:0 8px 24px rgba(11,31,51,.045)}
+.provider-job-card{padding:clamp(17px,3vw,24px)}
+.provider-job-heading h3{font-size:18px;color:#123247}
+.provider-job-meta{line-height:1.8}
+.provider-job-tools{display:grid;grid-template-columns:1.4fr 1fr;gap:12px;margin:20px 0}
+.provider-job-tools label{display:grid;gap:7px;font-size:12px;font-weight:700;color:#526778}
+.provider-job-tools input,.provider-job-tools select{min-width:0;width:100%;min-height:46px;padding:11px 13px;border:1px solid #dce6ea;border-radius:11px;background:#fff}
+.provider-job-actions .button{border-radius:11px}
+@media(max-width:620px){.provider-job-tools{grid-template-columns:1fr}.provider-job-actions .button{width:100%}}
