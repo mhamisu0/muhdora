@@ -115,14 +115,13 @@ async function submitPayoutRequest(event){
   if(!Number.isFinite(amount)||amount<=0){el("payoutMessage").textContent="Enter a valid amount.";return;}
   if(!el("payoutBank").value||!el("payoutAccountName").value.trim()){el("payoutMessage").textContent="Select a bank and verify the account name before submitting.";return;}
   button.disabled=true;el("payoutMessage").textContent="Submitting your secure request…";
-  const {data,error}=await client.rpc("provider_request_payout",{
-    p_amount:amount,p_bank_code:el("payoutBank").value,
-    p_account_number:el("payoutAccountNumber").value.trim(),
-    p_account_name:el("payoutAccountName").value.trim(),
-    p_bank_name:el("payoutBank").selectedOptions[0]?.dataset.name||null
-  });
+  const {data,error}=await client.functions.invoke("provider-payout-support",{body:{
+    action:"submit_request",amount,bankCode:el("payoutBank").value,
+    accountNumber:el("payoutAccountNumber").value.trim(),
+    bankName:el("payoutBank").selectedOptions[0]?.dataset.name||""
+  }});
   button.disabled=false;
-  if(error){el("payoutMessage").textContent="Request not submitted: "+error.message;return;}
+  if(error||!data?.success){el("payoutMessage").textContent="Request not submitted: "+(data?.error||error?.message||"Unknown error");return;}
   el("payoutRequestForm").reset();el("payoutMessage").textContent="Payout request submitted for founder review. No transfer has been made.";
   await loadPayouts();
 }
