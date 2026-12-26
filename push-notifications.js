@@ -11,7 +11,7 @@
   panel.className = "push-optin-panel";
   panel.hidden = true;
   panel.innerHTML = '<div class="push-optin-copy"><strong>Phone notifications</strong><p id="pushOptinStatus">Get important MUHDORA updates even when the app is closed.</p></div><button class="button secondary" id="pushOptinButton" type="button">Enable phone notifications</button>';
-  const heading = main.querySelector(".admin-heading, .section-heading");
+  const heading = main.querySelector(".settings-intro, .admin-heading, .section-heading");
   if (heading) heading.insertAdjacentElement("afterend", panel);
   else main.insertBefore(panel, main.firstChild);
 
