@@ -1,0 +1,28 @@
+/* MUHDORA customer experience — modern, warm, mobile-first */
+body:not(.auth-page):not(.admin-page){background:#f5f8fa}
+.customer-dashboard{padding:clamp(28px,5vw,58px) clamp(16px,5vw,6vw);background:linear-gradient(180deg,#f2f7f8 0%,#f8fafb 100%)}
+.customer-dashboard .section-heading h2{font-size:clamp(25px,4vw,34px);letter-spacing:-.035em;color:#102d40}
+.customer-dashboard .section-heading .eyebrow{color:#087f78}
+.customer-overview{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:22px 0 30px}
+.customer-overview-card{position:relative;overflow:hidden;min-width:0;background:#fff;border:1px solid #e5edf0;border-radius:18px;padding:20px;box-shadow:0 8px 24px rgba(11,31,51,.045)}
+.customer-overview-card:after{content:"";position:absolute;width:74px;height:74px;border-radius:50%;right:-28px;top:-30px;background:#e9f5f2}
+.customer-overview-card span{display:block;font-size:12px;font-weight:700;color:#71808d;position:relative;z-index:1}
+.customer-overview-card strong{display:block;font-size:clamp(25px,3vw,34px);font-weight:800;color:#102d40;margin-top:9px;letter-spacing:-.04em;position:relative;z-index:1}
+.customer-overview-card small{display:block;color:#8996a0;font-size:11px;margin-top:4px}
+.customer-list-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:28px 0 14px}
+.customer-list-heading h3{font-size:19px;color:#17364a;margin:0}
+.customer-list-heading span{font-size:11px;color:#81909b}
+.customer-request-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.customer-request-card,.provider-job-card{border:1px solid #e4ecef!important;border-radius:17px!important;padding:19px!important;box-shadow:0 7px 22px rgba(11,31,51,.04)}
+.customer-request-card h3,.provider-job-card h3{color:#17364a}
+.customer-request-card .button,.customer-dashboard .button{min-height:44px;border-radius:12px}
+.customer-dashboard .wallet-card{border-radius:22px;background:linear-gradient(135deg,#0b263b,#0b6e68);box-shadow:0 16px 36px rgba(11,65,70,.15);padding:clamp(22px,4vw,34px);color:#fff}
+.customer-dashboard .wallet-card>span,.customer-dashboard .wallet-card p{color:#d5e9e7}
+.customer-dashboard .wallet-card strong{font-size:clamp(32px,6vw,46px);color:#fff}
+.customer-dashboard .wallet-fund-form{display:flex;align-items:end;gap:12px;flex-wrap:wrap}
+.customer-dashboard .wallet-fund-form label{flex:1;min-width:180px;color:#eaf6f4}
+.customer-dashboard .wallet-fund-form input{min-height:48px;border-radius:11px}
+.customer-dashboard .wallet-history-title{margin-top:28px;color:#17364a}
+.customer-dashboard-message{padding:11px 14px;border-radius:12px;background:#eaf5f2;color:#17665e}
+@media(max-width:760px){.customer-overview{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.customer-overview-card{padding:15px;border-radius:15px}.customer-request-list{grid-template-columns:1fr}.customer-dashboard{padding:30px 14px}.customer-dashboard .section-heading{gap:14px}.customer-dashboard .section-heading .hero-actions{width:100%}.customer-dashboard .section-heading .button{flex:1}.customer-list-heading{margin-top:22px}}
+@media(max-width:380px){.customer-overview-card{padding:13px}.customer-overview-card strong{font-size:25px}}
