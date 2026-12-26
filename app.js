@@ -76,7 +76,7 @@ function renderServices(isMember) {
     if (isMember) {
       card.tabIndex = 0;
       card.setAttribute("role", "button");
-      card.setAttribute("aria-label", "Request ${name}");
+      card.setAttribute("aria-label", `Request ${name}`);
       const chooseService = () => {
         if (categorySelect) categorySelect.value = name;
         get("request")?.scrollIntoView({ behavior: "smooth", block: "start" });
