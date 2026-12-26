@@ -35,12 +35,25 @@
 <section id="providerPending" hidden class="provider-status-card"><span class="eyebrow">APPLICATION STATUS</span><h2 id="providerStatusTitle">Under review</h2><p id="providerStatusText">Your application is being reviewed by MUHDORA.</p></section>
 <section id="providerJobs" hidden class="provider-jobs-panel">
 <div class="admin-stats"><article><span>Assigned jobs</span><strong id="providerJobTotal">0</strong></article><article><span>Awaiting response</span><strong id="providerJobPending">0</strong></article><article><span>In progress</span><strong id="providerJobProgress">0</strong></article><article><span>Completed</span><strong id="providerJobCompleted">0</strong></article><article><span>Total earnings</span><strong id="providerEarningsTotal">₦0</strong></article></div>
+<section class="admin-section-card" id="providerPayoutPanel" style="margin:22px 0">
+<div class="admin-list-head"><div><h2>My earnings & withdrawals</h2><p>Request a payout from completed and confirmed jobs. Requests are reviewed by MUHDORA.</p></div></div>
+<div class="admin-stats"><article><span>Earned</span><strong id="payoutEarned">₦0</strong></article><article><span>Already requested / paid</span><strong id="payoutReserved">₦0</strong></article><article><span>Available to withdraw</span><strong id="payoutAvailable">₦0</strong></article></div>
+<form id="payoutRequestForm" class="request-form" style="max-width:620px;margin-top:18px">
+<h3>Request a withdrawal</h3>
+<label>Amount (₦)<input id="payoutAmount" type="number" min="1" step="0.01" required placeholder="Enter amount"></label>
+<div class="form-row"><label>Bank name<input id="payoutBankName" required maxlength="100" placeholder="e.g. First Bank"></label><label>Bank code<input id="payoutBankCode" required maxlength="20" placeholder="Monnify bank code"></label></div>
+<label>10-digit account number<input id="payoutAccountNumber" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" required></label>
+<label>Account name (optional)<input id="payoutAccountName" maxlength="120"></label>
+<button class="button primary" id="payoutSubmit" type="submit">Submit payout request</button><p id="payoutMessage" class="form-message" role="status"></p>
+</form>
+<h3 style="margin-top:24px">Withdrawal history</h3><div id="providerPayoutHistory" class="provider-job-list"><p>Loading payout history…</p></div>
+</section>
 <div class="admin-list-head"><div><h2>My assigned jobs</h2><p>Only requests assigned to your approved provider account appear here.</p></div><a class="button secondary" href="job-history.html">Successful jobs & history</a></div>
 <div class="provider-job-tools"><label>Search jobs<input id="providerJobSearch" type="search" placeholder="Search service, location or reference"></label><label>Filter by status<select id="providerJobFilter"><option value="all">All jobs</option><option value="pending">Awaiting response</option><option value="accepted">Accepted</option><option value="in_progress">In progress</option><option value="awaiting_customer_confirmation">Awaiting confirmation</option><option value="completed">Completed</option><option value="declined">Declined</option><option value="cancelled">Cancelled</option></select></label></div>
 <div id="providerJobList" class="provider-job-list"></div>
 </section>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script src="supabase.js"></script><script src="provider.js"></script><script src="portal-menu.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script src="supabase.js"></script><script src="provider.js?v=payout-request-1"></script><script src="portal-menu.js"></script>
 <script src="push-notifications.js?v=1"></script>
 <script src="notifications.js?v=push-sync-1"></script>
 <script src="portal-logout.js?v=1"></script>
