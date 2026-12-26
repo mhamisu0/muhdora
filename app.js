@@ -66,17 +66,27 @@ const marketplaceHero = get("marketplaceHero");
 
 function renderServices(isMember) {
   if (!grid) return;
-  grid.innerHTML = "";
+  grid.replaceChildren();
   if (categorySelect) categorySelect.innerHTML = '<option value="">Choose a category</option>';
   const visibleServices = isMember ? services : services.slice(0, 4);
   visibleServices.forEach(([icon, name, description]) => {
     const card = document.createElement("article");
     card.className = "service-card";
-    card.innerHTML = `<div class="service-icon">${icon}</div><h3>${name}</h3><p>${description}</p>`;
-    if (isMember) card.addEventListener("click", () => {
-      if (categorySelect) categorySelect.value = name;
-      get("request")?.scrollIntoView({ behavior: "smooth" });
-    });
+    card.innerHTML = `<div class="service-icon" aria-hidden="true">${icon}</div><h3>${name}</h3><p>${description}</p>${isMember ? '<span class="service-card-action">Request this service <b aria-hidden="true">→</b></span>' : ''}`;
+    if (isMember) {
+      card.tabIndex = 0;
+      card.setAttribute("role", "button");
+      card.setAttribute("aria-label", "Request ${name}");
+      const chooseService = () => {
+        if (categorySelect) categorySelect.value = name;
+        get("request")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        categorySelect?.focus({ preventScroll: true });
+      };
+      card.addEventListener("click", chooseService);
+      card.addEventListener("keydown", event => {
+        if (event.key === "Enter" || event.key === " ") { event.preventDefault(); chooseService(); }
+      });
+    }
     grid.appendChild(card);
     if (categorySelect && isMember) {
       const option = document.createElement("option");
@@ -85,7 +95,39 @@ function renderServices(isMember) {
       categorySelect.appendChild(option);
     }
   });
+  const search = get("serviceSearch");
+  if (search) {
+    search.disabled = !isMember;
+    search.value = "";
+    filterServiceCards("");
+  }
 }
+
+function filterServiceCards(query) {
+  if (!grid) return;
+  const normalized = String(query || "").trim().toLocaleLowerCase();
+  let visible = 0;
+  grid.querySelectorAll(".service-card").forEach(card => {
+    const matches = !normalized || card.textContent.toLocaleLowerCase().includes(normalized);
+    card.hidden = !matches;
+    if (matches) visible++;
+  });
+  const hint = get("serviceSearchHint");
+  if (hint) hint.textContent = normalized
+    ? (visible ? `Showing ${visible} matching service ${visible === 1 ? "category" : "categories"}.` : "No matching service found. Try another word or browse the categories.")
+    : "Browse all available service categories.";
+  const clear = get("clearServiceSearch");
+  if (clear) clear.hidden = !normalized;
+}
+
+get("serviceSearch")?.addEventListener("input", event => filterServiceCards(event.target.value));
+get("clearServiceSearch")?.addEventListener("click", () => {
+  const search = get("serviceSearch");
+  if (!search) return;
+  search.value = "";
+  filterServiceCards("");
+  search.focus();
+});
 
 function applyAccess(isMember) {
   if (guestLanding) guestLanding.hidden = isMember;
