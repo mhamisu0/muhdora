@@ -1,0 +1,59 @@
+const client=window.muhdoraSupabase,el=id=>document.getElementById(id);
+const message=t=>el("payoutAdminMessage").textContent=t;
+let payoutRows=[],providerMap={};
+const money=v=>"₦"+Number(v||0).toLocaleString("en-NG",{maximumFractionDigits:2});
+async function adminAccess(){
+ const {data,error}=await client.auth.getSession();
+ if(error||!data.session){message("Please sign in with your administrator account.");setTimeout(()=>location.replace("admin-login.html"),900);return false;}
+ const {data:admin,error:ae}=await client.from("admin_users").select("user_id").eq("user_id",data.session.user.id).maybeSingle();
+ if(ae||!admin){message("Access denied.");return false;}return true;
+}
+function actionButton(label,decision,row,reference){
+ const b=document.createElement("button");b.type="button";b.className="button "+(decision==="rejected"?"secondary":"primary");b.textContent=label;
+ b.addEventListener("click",()=>review(row,decision,b,reference));return b;
+}
+function render(){
+ const body=el("payoutAdminRows");body.replaceChildren();
+ ["requested","approved","processing","paid"].forEach(s=>el("payoutCount"+s[0].toUpperCase()+s.slice(1)).textContent=payoutRows.filter(p=>p.status===s).length);
+ if(!payoutRows.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=6;td.textContent="No payout requests yet.";tr.append(td);body.append(tr);return;}
+ payoutRows.forEach(p=>{
+  const tr=document.createElement("tr"),provider=providerMap[p.provider_id]||{};
+  const add=(v,l)=>{const td=document.createElement("td");td.dataset.label=l;td.textContent=v||"—";tr.append(td);};
+  add([provider.full_name,provider.business_name].filter(Boolean).join(" · "),"Provider");
+  add(money(p.amount),"Amount");
+  add([p.bank_name||p.bank_code,"Code: "+p.bank_code,"Account: "+p.account_number,p.account_name].filter(Boolean).join(" · "),"Bank details");
+  add(new Date(p.created_at).toLocaleString(),"Requested");
+  add(p.status.toUpperCase()+(p.admin_note?" · "+p.admin_note:""),"Status");
+  const td=document.createElement("td");td.dataset.label="Founder action";
+  if(p.status==="requested"){td.append(actionButton("Approve","approved",p),actionButton("Reject","rejected",p));}
+  if(p.status==="approved"){td.append(actionButton("Mark processing","processing",p));}
+  if(p.status==="approved"||p.status==="processing"){td.append(actionButton("Record as paid","paid",p,true));}
+  if(p.status==="paid"&&p.monnify_reference){const ref=document.createElement("small");ref.textContent="Transfer ref: "+p.monnify_reference;td.append(ref);}
+  if(!td.childElementCount)td.textContent="No action available";
+  tr.append(td);body.append(tr);
+ });
+}
+async function load(){
+ const {data,error}=await client.from("provider_payout_requests").select("id,provider_id,amount,bank_name,bank_code,account_number,account_name,status,monnify_reference,admin_note,created_at,processed_at").order("created_at",{ascending:false});
+ if(error){message("Could not load payout requests: "+error.message);return;}
+ payoutRows=data||[];
+ const ids=[...new Set(payoutRows.map(p=>p.provider_id))];
+ providerMap={};
+ if(ids.length){const {data:profiles,error:pe}=await client.from("provider_profiles").select("user_id,full_name,business_name").in("user_id",ids);if(pe){message("Payouts loaded, but provider names could not be loaded: "+pe.message);return;} (profiles||[]).forEach(p=>providerMap[p.user_id]=p);}
+ render();message("Administrator access confirmed. "+payoutRows.length+" payout request(s) loaded. No bank transfer has been initiated.");
+}
+async function review(row,decision,button,needsReference){
+ let note=prompt(decision==="rejected"?"Reason for rejection (required):":"Optional note for this payout:",row.admin_note||"");
+ if(note===null)return;
+ let reference=null;
+ if(decision==="rejected"&&!note.trim()){message("Please provide a rejection reason.");return;}
+ if(needsReference){reference=prompt("Enter the verified bank / Monnify transfer reference. Only do this after the transfer is confirmed:");if(!reference||reference.trim().length<4)return;}
+ if(decision==="paid"&&!confirm("Confirm that this payout has already been transferred successfully and independently verified? This only records the result; it does not send money."))return;
+ button.disabled=true;
+ const {error}=await client.rpc("admin_review_provider_payout",{p_payout_id:row.id,p_decision:decision,p_admin_note:note.trim()||null,p_monnify_reference:reference?.trim()||null});
+ button.disabled=false;
+ if(error){message("Payout update failed: "+error.message);return;}
+ message("Payout request updated to "+decision+".");await load();
+}
+el("refreshPayouts").addEventListener("click",load);
+(async()=>{if(await adminAccess()){el("payoutAdminPanel").hidden=false;await load();}})();
