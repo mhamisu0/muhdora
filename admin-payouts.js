@@ -50,9 +50,9 @@ async function review(row,decision,button,needsReference){
  if(needsReference){reference=prompt("Enter the verified bank / Monnify transfer reference. Only do this after the transfer is confirmed:");if(!reference||reference.trim().length<4)return;}
  if(decision==="paid"&&!confirm("Confirm that this payout has already been transferred successfully and independently verified? This only records the result; it does not send money."))return;
  button.disabled=true;
- const {error}=await client.rpc("admin_review_provider_payout",{p_payout_id:row.id,p_decision:decision,p_admin_note:note.trim()||null,p_monnify_reference:reference?.trim()||null});
+ const {data,error}=await client.functions.invoke("admin-provider-payout-review",{body:{payoutId:row.id,decision,adminNote:note.trim()||null,monnifyReference:reference?.trim()||null}});
  button.disabled=false;
- if(error){message("Payout update failed: "+error.message);return;}
+ if(error||!data?.success){message("Payout update failed: "+(data?.error||error?.message||"Unknown error"));return;}
  message("Payout request updated to "+decision+".");await load();
 }
 el("refreshPayouts").addEventListener("click",load);
