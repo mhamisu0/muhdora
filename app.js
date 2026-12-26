@@ -61,6 +61,8 @@ const memberFooter = get("memberFooter");
 const customerDashboard = get("customerDashboard");
 const customerRequestList = get("customerRequestList");
 const guestLanding = get("guestLanding");
+const customerHomeHub = get("customerHomeHub");
+const marketplaceHero = get("marketplaceHero");
 
 function renderServices(isMember) {
   if (!grid) return;
@@ -90,6 +92,8 @@ function applyAccess(isMember) {
   if (memberContent) memberContent.hidden = !isMember;
   if (memberFooter) memberFooter.hidden = !isMember;
   if (customerDashboard) customerDashboard.hidden = !isMember;
+  if (customerHomeHub) customerHomeHub.hidden = !isMember;
+  if (marketplaceHero) marketplaceHero.hidden = isMember;
   if (isMember) loadCustomerRequests();
   renderServices(isMember);
   if (mainNav) mainNav.hidden = !isMember;
