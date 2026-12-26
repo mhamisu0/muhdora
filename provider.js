@@ -99,7 +99,7 @@ async function loadPayoutBanks(){
 }
 async function verifyPayoutAccount(){
   const bank=el("payoutBank").selectedOptions[0],account=el("payoutAccountNumber").value.trim(),button=el("verifyPayoutAccount");
-  if(!bank?.value||!/^\\d{10}$/.test(account)){el("payoutMessage").textContent="Choose a bank and enter the 10-digit account number first.";return;}
+  if(!bank?.value||!/^\d{10}$/.test(account)){el("payoutMessage").textContent="Choose a bank and enter the 10-digit account number first.";return;}
   button.disabled=true;button.textContent="Verifying…";el("payoutMessage").textContent="Checking account details with Monnify…";
   const {data,error}=await client.functions.invoke("provider-payout-support",{body:{action:"verify_account",accountNumber:account,bankCode:bank.value}});
   button.disabled=false;button.textContent="Verify bank account";
