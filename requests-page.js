@@ -45,6 +45,11 @@ async function load(){
  }else if(["declined","cancelled"].includes(r.status)){
   const terminal=document.createElement("p");terminal.className="request-terminal-state";terminal.textContent=r.status==="declined"?"This request was declined by the provider.":"This request has been cancelled.";card.append(terminal);
  }
+ if(r.status==="pending"){
+  const cancel=document.createElement("button");cancel.type="button";cancel.className="button secondary";cancel.textContent="Cancel request";
+  cancel.onclick=async()=>{if(!window.confirm("Cancel this service request? This can only be done before a provider accepts it."))return;cancel.disabled=true;const {data:{session}}=await client.auth.getSession();if(!session){cancel.disabled=false;el("requestMessage").textContent="Please sign in again.";return;}const {error}=await client.from("service_requests").update({status:"cancelled"}).eq("id",r.id).eq("user_id",session.user.id).eq("status","pending");if(error){cancel.disabled=false;el("requestMessage").textContent="Could not cancel this request. It may already have been accepted; please refresh or contact MUHDORA support.";return;}el("requestMessage").textContent="Your pending request has been cancelled.";await load();};
+  card.append(cancel);
+ }
  if(r.status==="awaiting_customer_confirmation"){
   const confirm=document.createElement("button");confirm.type="button";confirm.className="button primary";confirm.textContent="Confirm work completed";
   confirm.onclick=async()=>{if(!window.confirm("Have you checked the work and are satisfied that it is complete?"))return;confirm.disabled=true;const {data:{session}}=await client.auth.getSession();if(!session){confirm.disabled=false;el("requestMessage").textContent="Please sign in again.";return;}const {error}=await client.from("service_requests").update({status:"completed"}).eq("id",r.id).eq("user_id",session.user.id).eq("status","awaiting_customer_confirmation");if(error){confirm.disabled=false;el("requestMessage").textContent="Could not confirm completion. Please refresh and try again.";return;}el("requestMessage").textContent="Thank you. Your request is now marked completed.";await load();};
