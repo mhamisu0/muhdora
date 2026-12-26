@@ -4,11 +4,28 @@
  const money=n=>"₦"+Number(n||0).toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2});
  const panel=el("walletPanel");if(!panel||!client)return;
  let busy=false;
+ let redirecting=false;
+
+ function redirectTo(path){
+  if(redirecting)return;
+  redirecting=true;
+  location.replace(path);
+ }
+
  async function loadWallet(){
-  const {data:{session}}=await client.auth.getSession();
-  if(!session){panel.hidden=true;return;}
-  const {data:profile}=await client.from("profiles").select("account_type").eq("id",session.user.id).maybeSingle();
-  if(profile?.account_type!=="customer"){panel.hidden=true;return;}
+  const {data:{session},error:sessionError}=await client.auth.getSession();
+  if(sessionError){el("walletMessage").textContent="Could not verify your sign-in. Please refresh.";return;}
+  if(!session){redirectTo("login.html?type=customer");return;}
+
+  const [{data:profile,error:profileError},{data:admin,error:adminError}]=await Promise.all([
+   client.from("profiles").select("account_type").eq("id",session.user.id).maybeSingle(),
+   client.from("admin_users").select("user_id").eq("user_id",session.user.id).maybeSingle()
+  ]);
+  if(profileError||adminError){el("walletMessage").textContent="Could not verify this account's access. Please refresh.";return;}
+  if(admin){redirectTo("switch-account.html?portal=customer&from=admin");return;}
+  if(profile?.account_type==="provider"){redirectTo("switch-account.html?portal=customer&from=provider");return;}
+  if(profile?.account_type!=="customer"){redirectTo("login.html?type=customer");return;}
+
   panel.hidden=false;
   el("walletMessage").textContent="Loading your wallet...";
   const {data:wallet,error}=await client.from("wallet_accounts").select("balance,currency").eq("user_id",session.user.id).maybeSingle();
@@ -49,6 +66,6 @@
   params.delete("paymentReference");params.delete("payment_reference");const clean=location.pathname+(params.toString()?"?"+params.toString():"");history.replaceState({}, "", clean);
   await loadWallet();
  }
- client.auth.onAuthStateChange(()=>{setTimeout(loadWallet,0);});
+ client.auth.onAuthStateChange((_event,session)=>{if(!session)redirectTo("login.html?type=customer");else setTimeout(loadWallet,0);});
  loadWallet();checkReturn();window.addEventListener("focus",()=>{if(!document.hidden)loadWallet();});
 })();
