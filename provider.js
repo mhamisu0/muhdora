@@ -3,7 +3,8 @@ const el = id => document.getElementById(id);
 let currentUser = null;
 let providerProfile = null;
 let jobs = [];
-let earnings = [];\nlet payoutRequests = [];
+let earnings = [];
+let payoutRequests = [];
 let forwardedLocations = [];
 let jobSearch = "";
 let jobFilter = "all";
@@ -55,7 +56,8 @@ async function loadJobs(){
   if(earningError){el("providerMessage").textContent="Jobs loaded, but earnings could not be loaded: "+earningError.message;return;}
   earnings=earningData||[];
   el("providerEarningsTotal").textContent="₦"+earnings.reduce((sum,e)=>sum+Number(e.provider_net||0),0).toLocaleString("en-NG");
-  await loadPayouts();\n  await loadPayoutBanks();
+  await loadPayouts();
+  await loadPayoutBanks();
   el("providerJobTotal").textContent=jobs.length;
   el("providerJobPending").textContent=jobs.filter(j=>j.status==="pending").length;
   el("providerJobProgress").textContent=jobs.filter(j=>j.status==="in_progress").length;
@@ -102,17 +104,17 @@ async function verifyPayoutAccount(){
   if(error||!data?.accountName){el("payoutAccountName").value="";el("payoutMessage").textContent="Account verification failed: "+(data?.error||error?.message||"Check the details.");return;}
   el("payoutAccountName").value=data.accountName;el("payoutMessage").textContent="Bank account verified successfully.";
 }
-el("verifyPayoutAccount")?.addEventListener("click",verifyPayoutAccount);
+el("verifyPayoutAccount")?.addEventListener("click",verifyPayoutAccount);\nel("payoutBank")?.addEventListener("change",()=>{el("payoutAccountName").value="";});\nel("payoutAccountNumber")?.addEventListener("input",()=>{el("payoutAccountName").value="";});
 async function submitPayoutRequest(event){
   event.preventDefault();
   const button=el("payoutSubmit"),amount=Number(el("payoutAmount").value);
-  if(!Number.isFinite(amount)||amount<=0){el("payoutMessage").textContent="Enter a valid amount.";return;}
+  if(!Number.isFinite(amount)||amount<=0){el("payoutMessage").textContent="Enter a valid amount.";return;}\n  if(!el("payoutBank").value||!el("payoutAccountName").value.trim()){el("payoutMessage").textContent="Select a bank and verify the account name before submitting.";return;}
   button.disabled=true;el("payoutMessage").textContent="Submitting your secure request…";
   const {data,error}=await client.rpc("provider_request_payout",{
-    p_amount:amount,p_bank_code:el("payoutBankCode").value.trim(),
+    p_amount:amount,p_bank_code:el("payoutBank").value,
     p_account_number:el("payoutAccountNumber").value.trim(),
-    p_account_name:el("payoutAccountName").value.trim()||null,
-    p_bank_name:el("payoutBankName").value.trim()
+    p_account_name:el("payoutAccountName").value.trim(),
+    p_bank_name:el("payoutBank").selectedOptions[0]?.dataset.name||null
   });
   button.disabled=false;
   if(error){el("payoutMessage").textContent="Request not submitted: "+error.message;return;}
@@ -120,7 +122,8 @@ async function submitPayoutRequest(event){
   await loadPayouts();
 }
 el("payoutRequestForm")?.addEventListener("submit",submitPayoutRequest);
-\nfunction renderJobs(){
+
+function renderJobs(){
   const list=el("providerJobList");list.replaceChildren();
   if(!jobs.length){const p=document.createElement("p");p.className="provider-empty";p.textContent="No jobs have been assigned to you yet. Check back later.";list.append(p);return;}
   const filtered=jobs.filter(job=>{
