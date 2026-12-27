@@ -103,5 +103,6 @@ async function checkSandboxReadiness(){
  const note=document.createElement("small");note.textContent=data.notice||"No transfer was initiated.";list.append(note);
 }
 el("refreshPayouts").addEventListener("click",load);
-el("checkSandboxReadiness").addEventListener("click",checkSandboxReadiness);\nel("sandboxTestStatus").addEventListener("click",checkSandboxTestStatus);
+el("checkSandboxReadiness").addEventListener("click",checkSandboxReadiness);
+el("sandboxTestStatus").addEventListener("click",checkSandboxTestStatus);
 (async()=>{if(await adminAccess()){el("payoutAdminPanel").hidden=false;await load();}})();
