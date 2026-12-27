@@ -12,7 +12,44 @@ function actionButton(label,decision,row,reference){
  const b=document.createElement("button");b.type="button";b.className="button "+(decision==="rejected"?"secondary":"primary");b.textContent=label;
  b.addEventListener("click",()=>review(row,decision,b,reference));return b;
 }
-function render(){
+
+async function showSandboxResult(data,error){
+ const panel=el("sandboxTestResult");panel.hidden=false;panel.replaceChildren();
+ const p=document.createElement("p");
+ p.textContent=error?"Sandbox test failed: "+(data?.error||error.message||"Unknown error"):"Sandbox status: "+String(data?.status||"received").replaceAll("_"," ").toUpperCase();
+ panel.append(p);
+ if(data?.reference){const ref=document.createElement("p");ref.textContent="Sandbox reference: "+data.reference;panel.append(ref);}
+ if(data?.transactionReference){const tx=document.createElement("p");tx.textContent="Monnify transaction reference: "+data.transactionReference;panel.append(tx);}
+ if(data?.beneficiaryName){const name=document.createElement("p");name.textContent="Verified beneficiary: "+data.beneficiaryName;panel.append(name);}
+ const note=document.createElement("small");note.textContent=data?.notice||"Sandbox activity only. The live provider payout remains APPROVED.";panel.append(note);
+}
+async function runSandboxTest(payoutId){
+ if(payoutId!=="3e1c1d6f-a512-4799-83cf-cc7a6f0b749d"){message("This sandbox test is restricted to the approved ₦50,000 test payout.");return;}
+ if(!confirm("Run the ₦50,000 Monnify SANDBOX test for this approved payout? This uses test credentials only and cannot send real money. The actual payout will remain APPROVED."))return;
+ const buttons=[...document.querySelectorAll("[data-sandbox-test]")];buttons.forEach(b=>b.disabled=true);
+ message("Starting the Monnify sandbox test. No live payment will be made.");
+ let {data,error}=await client.functions.invoke("admin-provider-payout-sandbox",{body:{action:"initiate_sandbox",payoutId}});
+ buttons.forEach(b=>b.disabled=false);
+ await showSandboxResult(data,error);
+ if(error||!data?.success){message("Sandbox test did not complete. The live payout remains APPROVED.");return;}
+ if(data.alreadyAttempted){message("A sandbox attempt already exists. No duplicate transfer was initiated.");return;}
+ if(data.status==="pending_authorization"){
+   const otp=prompt("Monnify sent a sandbox OTP to the registered MD All New Enterprises email. Enter that OTP here to authorize the SANDBOX test. Do not send it in chat:");
+   if(otp===null||!otp.trim()){message("Sandbox test is awaiting OTP authorization. The live payout remains APPROVED.");return;}
+   const auth=await client.functions.invoke("admin-provider-payout-sandbox",{body:{action:"authorize_sandbox",reference:data.reference,authorizationCode:otp.trim()}});
+   await showSandboxResult(auth.data,auth.error);
+   if(auth.error||!auth.data?.success){message("Sandbox OTP authorization was not completed. The live payout remains APPROVED.");return;}
+ }
+ message("Sandbox test response received. The real payout record remains APPROVED and no live transfer was made.");
+ await load();
+}
+async function checkSandboxTestStatus(){
+ const {data,error}=await client.functions.invoke("admin-provider-payout-sandbox",{body:{action:"check_sandbox_status"}});
+ await showSandboxResult(data,error);
+ if(error||!data?.success){message("Could not refresh sandbox status. The live payout remains APPROVED.");return;}
+ message("Sandbox status refreshed. The real payout record remains APPROVED.");
+}
+\nfunction render(){
  const body=el("payoutAdminRows");body.replaceChildren();
  ["requested","approved","processing","paid"].forEach(s=>el("payoutCount"+s[0].toUpperCase()+s.slice(1)).textContent=payoutRows.filter(p=>p.status===s).length);
  if(!payoutRows.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=6;td.textContent="No payout requests yet.";tr.append(td);body.append(tr);return;}
@@ -26,7 +63,7 @@ function render(){
   add(p.status.toUpperCase()+(p.admin_note?" · "+p.admin_note:""),"Status");
   const td=document.createElement("td");td.dataset.label="Founder action";
   if(p.status==="requested"){td.append(actionButton("Approve","approved",p),actionButton("Reject","rejected",p));}
-  if(p.status==="approved"){td.append(actionButton("Mark processing","processing",p));}
+  if(p.status==="approved"){td.append(actionButton("Mark processing","processing",p));if(p.id==="3e1c1d6f-a512-4799-83cf-cc7a6f0b749d"){const test=document.createElement("button");test.type="button";test.className="button secondary";test.textContent="Run ₦50,000 sandbox test";test.dataset.sandboxTest="true";test.addEventListener("click",()=>runSandboxTest(p.id));td.append(test);}}
   if(p.status==="approved"||p.status==="processing"){td.append(actionButton("Record as paid","paid",p,true));}
   if(p.status==="paid"&&p.monnify_reference){const ref=document.createElement("small");ref.textContent="Transfer ref: "+p.monnify_reference;td.append(ref);}
   if(!td.childElementCount)td.textContent="No action available";
@@ -66,5 +103,5 @@ async function checkSandboxReadiness(){
  const note=document.createElement("small");note.textContent=data.notice||"No transfer was initiated.";list.append(note);
 }
 el("refreshPayouts").addEventListener("click",load);
-el("checkSandboxReadiness").addEventListener("click",checkSandboxReadiness);
+el("checkSandboxReadiness").addEventListener("click",checkSandboxReadiness);\nel("sandboxTestStatus").addEventListener("click",checkSandboxTestStatus);
 (async()=>{if(await adminAccess()){el("payoutAdminPanel").hidden=false;await load();}})();
