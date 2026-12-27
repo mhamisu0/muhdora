@@ -1,5 +1,5 @@
 const CACHE_NAME = "muhdora-v60";
-const CORE_FILES = ["./","./index.html","./explore.html","./styles.css","./app.js","./account.js","./supabase.js","./notifications.js","./push-notifications.js","./wallet.js","./wallet.html","./requests.html","./requests-page.js","./profile.html","./profile-page.js","./settings.html","./settings.js","./notifications-page.html","./notifications-page.js","./portal-menu.js","./manifest.webmanifest","./icon.svg"];
+const CORE_FILES = ["./","./index.html","./explore.html","./styles.css","./app.js","./account.js","./supabase.js","./notifications.js","./push-notifications.js","./wallet.js","./wallet.html","./requests.html","./requests-page.js","./profile.html","./profile-page.js","./settings.html","./settings.js","./notifications-page.html","./notifications-page.js","./portal-menu.js","./provider.html","./provider-jobs.html","./provider-earnings.html","./provider.js","./provider.css","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
