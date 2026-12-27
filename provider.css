@@ -9,3 +9,67 @@
 .provider-job-tools input,.provider-job-tools select{min-width:0;width:100%;min-height:46px;padding:11px 13px;border:1px solid #dce6ea;border-radius:11px;background:#fff}
 .provider-job-actions .button{border-radius:11px}
 @media(max-width:620px){.provider-job-tools{grid-template-columns:1fr}.provider-job-actions .button{width:100%}}
+
+
+/* Provider dashboard — aligned with the MUHDORA founder portal */
+.admin-page.provider-portal{background:#f3f6f8}
+.admin-page .admin-wrap{width:min(1560px,calc(100% - clamp(28px,5vw,88px)));margin:clamp(24px,3vw,42px) auto 72px}
+.admin-page .admin-heading{padding:clamp(20px,2.5vw,32px);margin-bottom:20px;background:linear-gradient(120deg,#0b1f33,#123b4a);border-radius:18px;color:#fff;box-shadow:0 12px 30px rgba(11,31,51,.09);display:flex;align-items:center;justify-content:space-between;gap:18px}
+.admin-page .admin-heading h1{color:#fff;font-size:clamp(28px,3vw,42px);line-height:1.12;margin:9px 0}
+.admin-page .admin-heading p{color:#d4e1e7;font-size:14px;line-height:1.6;margin:0}
+.admin-page .admin-heading .eyebrow{color:#8ed5c7}
+.admin-page .admin-heading .button{min-height:46px;flex:0 0 auto}
+.admin-page .admin-message{margin:16px 0;padding:14px 17px;border:1px solid #d3e9e3;border-radius:12px;background:#fff;line-height:1.5;color:#36566a}
+.admin-page .provider-jobs-panel{display:block;min-width:0}
+.admin-page .provider-jobs-panel>.admin-stats:first-child{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:14px;margin:20px 0 28px}
+.admin-page .provider-jobs-panel>.admin-stats:first-child article{min-width:0;min-height:112px;padding:19px 20px;border:1px solid #e3eaee;border-radius:15px;background:#fff;box-shadow:0 5px 18px rgba(11,31,51,.04);display:flex;flex-direction:column;justify-content:center;gap:8px}
+.admin-page .provider-jobs-panel>.admin-stats:first-child article span{font-size:12px;line-height:1.45;color:#647486}
+.admin-page .provider-jobs-panel>.admin-stats:first-child article strong{font:800 clamp(22px,2.1vw,30px) Manrope,sans-serif;color:#0b1f33;line-height:1.2;overflow-wrap:anywhere}
+.admin-page .admin-section-card{margin:24px 0;padding:clamp(16px,2vw,26px);border:1px solid #e3eaee;border-radius:17px;background:#fff;box-shadow:0 6px 22px rgba(11,31,51,.045)}
+.admin-page .admin-list-head{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:18px}
+.admin-page .admin-list-head h2{font-size:clamp(19px,2vw,23px);line-height:1.25;margin:0 0 6px}
+.admin-page .admin-list-head p{max-width:620px;line-height:1.55;margin:0;color:#71808d;font-size:13px}
+.admin-page .provider-jobs-panel>.admin-list-head{margin:30px 0 14px}
+.admin-page .provider-job-tools{display:grid;grid-template-columns:minmax(220px,1.4fr) minmax(180px,1fr);gap:12px;margin:18px 0}
+.admin-page .provider-job-tools label{display:grid;gap:7px;font-size:12px;font-weight:700;color:#526778;min-width:0}
+.admin-page .provider-job-tools input,.admin-page .provider-job-tools select{min-width:0;width:100%;min-height:46px;padding:11px 13px;border:1px solid #dce6ea;border-radius:11px;background:#fff;color:#172b3e;font:13px "DM Sans",sans-serif}
+.admin-page .provider-job-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;min-width:0}
+.admin-page .provider-job-card,.admin-page .provider-empty{min-width:0;padding:clamp(16px,2vw,22px);border:1px solid #e3eaee;border-radius:16px;background:#fff;box-shadow:0 5px 18px rgba(11,31,51,.04);overflow-wrap:anywhere}
+.admin-page .provider-job-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.admin-page .provider-job-heading h3{font-size:17px;line-height:1.35;margin:0 0 8px;color:#123247}
+.admin-page .provider-job-card p{font-size:13px;line-height:1.65;color:#526778}
+.admin-page .provider-job-meta{padding:10px 12px;border-radius:10px;background:#f5f8f9;line-height:1.65;font-size:12px;color:#526778}
+.admin-page .provider-job-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.admin-page .provider-job-actions .button{min-height:44px;border-radius:10px;padding:11px 14px;font-size:12px}
+.admin-page .provider-job-actions .button:disabled{opacity:.6;cursor:wait}
+.admin-page .provider-application,.admin-page .provider-status-card{max-width:900px;margin:20px auto}
+.admin-page .provider-form-card,.admin-page .provider-status-card{padding:clamp(18px,3vw,30px);border:1px solid #e3eaee;border-radius:18px;background:#fff;box-shadow:0 6px 22px rgba(11,31,51,.045)}
+.admin-page .provider-form-card h2,.admin-page .provider-status-card h2{font-size:clamp(22px,2.5vw,30px);margin:10px 0}
+.admin-page #payoutRequestForm{max-width:720px!important;margin-top:20px!important;padding:18px;background:#f7f9fa;border:1px solid #e7edf0;border-radius:14px;box-shadow:none}
+.admin-page #providerPayoutPanel>.admin-stats{grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:10px;margin:16px 0}
+.admin-page #providerPayoutPanel>.admin-stats article{min-height:90px;padding:14px 16px;border:1px solid #e3eaee;border-radius:12px;background:#f8fafb}
+.admin-page #providerPayoutPanel>.admin-stats strong{font-size:clamp(19px,2vw,25px)}
+.admin-page #providerPayoutPanel>h3{font-size:17px}
+.admin-page .provider-job-list>p{padding:18px;background:#f7f9fa;border-radius:12px;color:#647486}
+@media(max-width:900px){.admin-page .provider-job-list{grid-template-columns:1fr}}
+@media(max-width:700px){
+ .admin-page .topbar{padding-inline:14px;min-height:66px}
+ .admin-page .admin-wrap{width:calc(100% - 24px);margin:18px auto 48px}
+ .admin-page .admin-heading{padding:20px 17px;align-items:stretch;flex-direction:column;gap:14px}
+ .admin-page .admin-heading h1{font-size:29px}
+ .admin-page .admin-heading .button{width:100%}
+ .admin-page .provider-jobs-panel>.admin-stats:first-child{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:14px 0 20px}
+ .admin-page .provider-jobs-panel>.admin-stats:first-child article{min-height:91px;padding:14px 12px;border-radius:12px}
+ .admin-page .provider-jobs-panel>.admin-stats:first-child article span{font-size:10px}
+ .admin-page .provider-jobs-panel>.admin-stats:first-child article strong{font-size:clamp(18px,5vw,23px);margin-top:4px}
+ .admin-page .admin-section-card{padding:15px 12px;margin-top:18px}
+ .admin-page .admin-list-head{align-items:stretch;flex-direction:column;gap:12px}
+ .admin-page .admin-list-head>.button,.admin-page .admin-list-head>a.button{width:100%}
+ .admin-page .provider-job-tools{grid-template-columns:1fr;gap:10px}
+ .admin-page .provider-job-actions{display:grid;grid-template-columns:1fr}
+ .admin-page .provider-job-actions .button{width:100%;min-height:46px}
+ .admin-page #providerPayoutPanel>.admin-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .admin-page #providerPayoutPanel>.admin-stats article{min-height:82px;padding:12px 10px}
+ .admin-page #payoutRequestForm{padding:14px}
+}
+@media(max-width:380px){.admin-page .provider-jobs-panel>.admin-stats:first-child article{padding:12px 10px}.admin-page .provider-job-card{padding:14px}}
