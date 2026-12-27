@@ -21,16 +21,16 @@ async function loadProvider() {
   const {data:profile,error}=await client.from("provider_profiles").select("*").eq("user_id",currentUser.id).maybeSingle();
   if(error){el("providerMessage").textContent="Could not load provider profile: "+error.message;return;}
   providerProfile=profile;
-  el("providerApplication").hidden=true;el("providerPending").hidden=true;el("providerJobs").hidden=true;
-  if(!profile){el("providerApplication").hidden=false;el("providerMessage").textContent="You are signed in. Complete the provider application to get started.";return;}
+  if(el("providerApplication"))el("providerApplication").hidden=true;if(el("providerPending"))el("providerPending").hidden=true;if(el("providerJobs"))el("providerJobs").hidden=true;if(el("providerOverview"))el("providerOverview").hidden=true;if(el("providerPayoutPanel"))el("providerPayoutPanel").hidden=true;
+  if(!profile){if(el("providerApplication"))el("providerApplication").hidden=false;el("providerMessage").textContent="You are signed in. Complete the provider application to get started.";return;}
   if(profile.status!=="approved"){
-    el("providerPending").hidden=false;
+    if(el("providerPending"))el("providerPending").hidden=false;
     el("providerStatusTitle").textContent=profile.status==="rejected"?"Application not approved":profile.status==="suspended"?"Provider account suspended":"Application under review";
     el("providerStatusText").textContent=profile.status==="rejected"?(profile.admin_notes||"Your application was not approved. Please contact MUHDORA for more information."):profile.status==="suspended"?(profile.admin_notes||"Your provider access is currently suspended."): "Your application has been received. MUHDORA will review your details before you can receive jobs.";
     el("providerMessage").textContent="Provider application status: "+profile.status+".";
     return;
   }
-  el("providerJobs").hidden=false;
+  if(el("providerJobs"))el("providerJobs").hidden=false;if(el("providerOverview"))el("providerOverview").hidden=false;if(el("providerPayoutPanel"))el("providerPayoutPanel").hidden=false;
   await loadJobs();
 }
 
@@ -56,17 +56,17 @@ async function loadJobs(){
   const {data:earningData,error:earningError}=await client.from("provider_earnings").select("request_id,job_value,platform_commission,provider_net,earned_at").eq("provider_id",currentUser.id).eq("status","earned").order("earned_at",{ascending:false});
   if(earningError){el("providerMessage").textContent="Jobs loaded, but earnings could not be loaded: "+earningError.message;return;}
   earnings=earningData||[];
-  el("providerEarningsTotal").textContent="₦"+earnings.reduce((sum,e)=>sum+Number(e.provider_net||0),0).toLocaleString("en-NG");
-  await loadPayouts();
-  await loadPayoutBanks();
-  el("providerJobTotal").textContent=jobs.length;
-  el("providerJobPending").textContent=jobs.filter(j=>j.status==="pending").length;
-  el("providerJobProgress").textContent=jobs.filter(j=>j.status==="in_progress").length;
-  el("providerJobCompleted").textContent=jobs.filter(j=>j.status==="completed" || j.status==="awaiting_customer_confirmation").length;
-  renderJobs();el("providerMessage").textContent="Approved provider account. "+jobs.length+" assigned job(s) loaded.";
+  if(el("providerEarningsTotal"))el("providerEarningsTotal").textContent="₦"+earnings.reduce((sum,e)=>sum+Number(e.provider_net||0),0).toLocaleString("en-NG");
+  if(el("providerPayoutPanel")){await loadPayouts();await loadPayoutBanks();}
+  if(el("providerJobTotal"))el("providerJobTotal").textContent=jobs.length;
+  if(el("providerJobPending"))el("providerJobPending").textContent=jobs.filter(j=>j.status==="pending").length;
+  if(el("providerJobProgress"))el("providerJobProgress").textContent=jobs.filter(j=>j.status==="in_progress").length;
+  if(el("providerJobCompleted"))el("providerJobCompleted").textContent=jobs.filter(j=>j.status==="completed" || j.status==="awaiting_customer_confirmation").length;
+  if(el("providerJobList"))renderJobs();el("providerMessage").textContent="Approved provider account. "+jobs.length+" assigned job(s) loaded.";
 }
 
 async function loadPayouts(){
+  if(!el("payoutAmount")||!el("providerPayoutHistory"))return;
   const {data,error}=await client.from("provider_payout_requests").select("id,amount,bank_name,bank_code,account_number,account_name,status,admin_note,created_at,processed_at").eq("provider_id",currentUser.id).order("created_at",{ascending:false});
   if(error){el("payoutMessage").textContent="Could not load payout history: "+error.message;return;}
   payoutRequests=data||[];
@@ -89,7 +89,7 @@ async function loadPayouts(){
   });
 }
 async function loadPayoutBanks(){
-  if(payoutBanksLoaded)return;
+  if(!el("payoutBank")||payoutBanksLoaded)return;
   const select=el("payoutBank");
   select.innerHTML='<option value="">Loading supported banks…</option>';
   const {data,error}=await client.functions.invoke("provider-payout-support",{body:{action:"list_banks"}});
@@ -181,11 +181,11 @@ async function updateJob(id,status,button){
   el("providerMessage").textContent=status==="awaiting_customer_confirmation"?"Work marked finished. The customer has been asked to confirm completion.":status==="declined"?"Job declined. MUHDORA has been notified.":"Job updated successfully.";
   await loadJobs();
 }
-el("providerForm").addEventListener("submit",submitProviderApplication);
+el("providerForm")?.addEventListener("submit",submitProviderApplication);
 el("providerJobSearch")?.addEventListener("input",event=>{jobSearch=event.target.value.trim().toLowerCase();renderJobs();});
 el("providerJobFilter")?.addEventListener("change",event=>{jobFilter=event.target.value;renderJobs();});
-el("providerRefresh").addEventListener("click",loadProvider);
-el("providerSignOut").addEventListener("click",async event=>{event.preventDefault();await client.auth.signOut();location.replace("login.html");});
+el("providerRefresh")?.addEventListener("click",loadProvider);
+el("providerSignOut")?.addEventListener("click",async event=>{event.preventDefault();await client.auth.signOut();location.replace("login.html");});
 if(client){loadProvider();setInterval(()=>{if(!document.hidden)loadProvider();},20000);window.addEventListener("focus",()=>{if(!document.hidden)loadProvider();});}else el("providerMessage").textContent="Secure connection unavailable. Please try again later.";
 
 async function recordArrival(job,button){const place=prompt("Enter the place or area where you have arrived:");if(!place||!place.trim())return;const note=prompt("Optional arrival note (e.g. near the main gate):")||"";button.disabled=true;const {error}=await client.from("service_requests").update({provider_arrived_at:new Date().toISOString(),provider_arrival_location:place.trim(),provider_arrival_note:note.trim()}).eq("id",job.id).eq("provider_id",currentUser.id);button.disabled=false;if(error){el("providerMessage").textContent="Could not save arrival details: "+error.message;return;}el("providerMessage").textContent="Arrival details shared with the customer.";await loadJobs();}
