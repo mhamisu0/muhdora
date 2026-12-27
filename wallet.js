@@ -47,7 +47,7 @@
    const {data,error}=await client.functions.invoke("monnify-wallet",{body:{action:"create_deposit",amount}});
    if(error){
     let detail=error.message||"Payment request failed.";
-    try{const response=error.context;if(response&&typeof response.clone==="function"){const body=await response.clone().json();if(body?.error)detail=body.error;else if(body?.message)detail=body.message;}}
+    try{const response=error.context;if(response&&typeof response.clone==="function"){const body=await response.clone().json();if(body?.error){detail=body.error;if(body.paymentStatus||body.currencyCode||body.amountPaid!==undefined){detail+=" Status: "+(body.paymentStatus||"unknown")+". Currency: "+(body.currencyCode||"unknown")+". Amount received: "+(body.amountPaid??"unknown")+". Expected: "+(body.expectedAmount??"unknown")+". Please share this message with support.";}}else if(body?.message)detail=body.message;}}
     catch(_readError){}
     throw new Error(detail);
    }
