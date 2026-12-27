@@ -32,11 +32,13 @@ async function runSandboxTest(payoutId){
  buttons.forEach(b=>b.disabled=false);
  await showSandboxResult(data,error);
  if(error||!data?.success){message("Sandbox test did not complete. The live payout remains APPROVED.");return;}
- if(data.alreadyAttempted){message("A sandbox attempt already exists. No duplicate transfer was initiated.");return;}
- if(data.status==="pending_authorization"){
+ const reference=data.reference||data.attempt?.reference;
+ const status=data.status||data.attempt?.status;
+ if(data.alreadyAttempted&&status!=="pending_authorization"){message("A sandbox attempt already exists. No duplicate transfer was initiated.");return;}
+ if(status==="pending_authorization"){
    const otp=prompt("Monnify sent a sandbox OTP to the registered MD All New Enterprises email. Enter that OTP here to authorize the SANDBOX test. Do not send it in chat:");
    if(otp===null||!otp.trim()){message("Sandbox test is awaiting OTP authorization. The live payout remains APPROVED.");return;}
-   const auth=await client.functions.invoke("admin-provider-payout-sandbox",{body:{action:"authorize_sandbox",reference:data.reference,authorizationCode:otp.trim()}});
+   const auth=await client.functions.invoke("admin-provider-payout-sandbox",{body:{action:"authorize_sandbox",reference,authorizationCode:otp.trim()}});
    await showSandboxResult(auth.data,auth.error);
    if(auth.error||!auth.data?.success){message("Sandbox OTP authorization was not completed. The live payout remains APPROVED.");return;}
  }
