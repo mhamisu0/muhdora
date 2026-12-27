@@ -55,5 +55,16 @@ async function review(row,decision,button,needsReference){
  if(error||!data?.success){message("Payout update failed: "+(data?.error||error?.message||"Unknown error"));return;}
  message("Payout request updated to "+decision+".");await load();
 }
+async function checkSandboxReadiness(){
+ const button=el("checkSandboxReadiness"),panel=el("sandboxReadiness"),list=el("sandboxReadinessResults");
+ button.disabled=true;button.textContent="Checking…";panel.hidden=false;list.replaceChildren();
+ const {data,error}=await client.functions.invoke("admin-provider-payout-sandbox-readiness",{body:{}});
+ button.disabled=false;button.textContent="Check free sandbox setup";
+ if(error||!data?.success){const p=document.createElement("p");p.textContent="Readiness check failed: "+(data?.error||error?.message||"Unknown error");list.append(p);return;}
+ const heading=document.createElement("p");heading.textContent=data.ready?"Sandbox configuration is ready for the next test step.":"Some sandbox settings are still missing.";list.append(heading);
+ (data.checks||[]).forEach(item=>{const row=document.createElement("p");row.textContent=(item.ready?"✓ ":"○ ")+item.name+(item.detail?" — "+item.detail:"");list.append(row);});
+ const note=document.createElement("small");note.textContent=data.notice||"No transfer was initiated.";list.append(note);
+}
 el("refreshPayouts").addEventListener("click",load);
+el("checkSandboxReadiness").addEventListener("click",checkSandboxReadiness);
 (async()=>{if(await adminAccess()){el("payoutAdminPanel").hidden=false;await load();}})();
