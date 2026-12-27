@@ -49,7 +49,8 @@ async function checkSandboxTestStatus(){
  if(error||!data?.success){message("Could not refresh sandbox status. The live payout remains APPROVED.");return;}
  message("Sandbox status refreshed. The real payout record remains APPROVED.");
 }
-\nfunction render(){
+
+function render(){
  const body=el("payoutAdminRows");body.replaceChildren();
  ["requested","approved","processing","paid"].forEach(s=>el("payoutCount"+s[0].toUpperCase()+s.slice(1)).textContent=payoutRows.filter(p=>p.status===s).length);
  if(!payoutRows.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=6;td.textContent="No payout requests yet.";tr.append(td);body.append(tr);return;}
