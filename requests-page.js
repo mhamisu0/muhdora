@@ -23,7 +23,7 @@ async function load(){
  if(admin){location.replace("switch-account.html?portal=customer&from=admin");return;}
  if(profile?.account_type!=="customer"){location.replace("switch-account.html?portal=customer&from=provider");return;}
  el("requestMessage").textContent="Loading your requests...";
- const {data,error:err}=await client.from("service_requests").select("id,category,location,area,neighborhood,landmark,details,preferred_date,status,created_at,provider_id").eq("user_id",session.user.id).order("created_at",{ascending:false});
+ const {data,error:err}=await client.from("service_requests").select("id,category,location,area,neighborhood,landmark,details,preferred_date,status,created_at,provider_id,agreed_job_value,platform_commission,provider_earnings,payment_status,paid_at").eq("user_id",session.user.id).order("created_at",{ascending:false});
  if(err){el("requestMessage").textContent="Could not load your requests. Please refresh.";return;}
  const rows=data||[];
  if(activeRequest && !rows.some(r=>r.id===activeRequest && ["accepted","in_progress"].includes(r.status))){stopWatch();activeRequest=null;lastPosition=null;}
@@ -32,6 +32,27 @@ async function load(){
  const list=el("requestList");list.replaceChildren();
  if(!rows.length){const p=document.createElement("p");p.className="provider-empty";p.textContent="You have not submitted a service request yet.";list.append(p);}
  for(const r of rows){const card=document.createElement("article");card.className="provider-job-card";card.id="request-"+r.id;const h=document.createElement("div");h.className="provider-job-heading";const title=document.createElement("h3");title.textContent=r.category||"Service request";const badge=document.createElement("span");badge.className="status-pill status-"+r.status;badge.textContent=labels[r.status]||r.status;h.append(title,badge);const p=document.createElement("p");p.textContent=r.details||"";const meta=document.createElement("small");meta.className="provider-job-meta";meta.textContent=[r.location,r.area,r.neighborhood,r.landmark?"Near "+r.landmark:"",new Date(r.created_at).toLocaleString()].filter(Boolean).join(" · ");card.append(h,p,meta);
+ if(r.payment_status==="paid"){
+  const paid=document.createElement("p");paid.className="customer-request-progress";paid.textContent="Wallet payment successful: ₦"+Number(r.agreed_job_value||0).toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2})+(r.paid_at?" · "+new Date(r.paid_at).toLocaleString():"");card.append(paid);
+ }else if(r.agreed_job_value!=null && Number(r.agreed_job_value)>0 && r.provider_id && ["accepted","in_progress"].includes(r.status)){
+  const quote=document.createElement("section");quote.className="customer-request-progress";
+  const quoteTitle=document.createElement("strong");quoteTitle.textContent="Your service quote";quote.append(quoteTitle);
+  const quotePrice=document.createElement("p");quotePrice.textContent="Total to pay: ₦"+Number(r.agreed_job_value).toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2});quote.append(quotePrice);
+  if(r.platform_commission!=null && r.provider_earnings!=null){const split=document.createElement("small");split.textContent="MUHDORA commission: ₦"+Number(r.platform_commission).toLocaleString("en-NG",{maximumFractionDigits:2})+" · Provider share: ₦"+Number(r.provider_earnings).toLocaleString("en-NG",{maximumFractionDigits:2});quote.append(split);}
+  const pay=document.createElement("button");pay.type="button";pay.className="button primary";pay.textContent="Review quote & pay from wallet";
+  pay.onclick=async()=>{
+   if(!window.confirm("Approve this service quote of ₦"+Number(r.agreed_job_value).toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2})+" and pay from your MUHDORA wallet? This will deduct the amount immediately."))
+    return;
+   pay.disabled=true;pay.textContent="Processing secure payment...";
+   const {data:paid,error:payError}=await client.rpc("pay_service_request_from_wallet",{p_request_id:r.id});
+   if(payError||paid!==true){pay.disabled=false;pay.textContent="Review quote & pay from wallet";el("requestMessage").textContent=payError?.message||"Payment was not confirmed. Your wallet has not been charged.";return;}
+   el("requestMessage").textContent="Payment successful. Your wallet has been charged for this service.";
+   await load();
+  };
+  quote.append(pay);card.append(quote);
+ }else if(r.payment_status==="unpaid" && r.agreed_job_value==null && r.provider_id){
+  const waiting=document.createElement("small");waiting.textContent="Waiting for MUHDORA to set the agreed service price.";card.append(waiting);
+ }
  const stages=["Request submitted","Provider accepted","Work started","Review completed work","Completed"];
  const stageIndex=({pending:0,accepted:1,in_progress:2,awaiting_customer_confirmation:3,completed:4})[r.status];
  if(stageIndex!==undefined){
