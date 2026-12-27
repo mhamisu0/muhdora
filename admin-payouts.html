@@ -3,12 +3,12 @@
 <body class="admin-page">
 <header class="topbar"><a class="brand" href="admin.html"><span class="brand-mark">M</span><span>MUHDORA<small>FOUNDER CONTROL</small></span></a><div class="account-nav"><a href="./">Marketplace</a></div></header>
 <main class="admin-wrap">
-<section class="admin-heading"><div><span class="eyebrow">FOUNDER CONTROL</span><h1>Provider payouts</h1><p>Review withdrawal requests and record verified transfer outcomes. This page does not initiate bank transfers.</p></div><div class="admin-actions"><button class="button secondary" id="checkSandboxReadiness" type="button">Check free sandbox setup</button><button class="button secondary" id="refreshPayouts" type="button">Refresh</button></div></section>
-<section id="sandboxReadiness" class="admin-section-card" hidden aria-live="polite"><h2>Monnify sandbox readiness</h2><div id="sandboxReadinessResults"></div></section>
+<section class="admin-heading"><div><span class="eyebrow">FOUNDER CONTROL</span><h1>Provider payouts</h1><p>Review withdrawal requests and record verified transfer outcomes. This page does not initiate bank transfers.</p></div><div class="admin-actions"><button class="button secondary" id="checkSandboxReadiness" type="button">Check free sandbox setup</button><button class="button secondary" id="sandboxTestStatus" type="button">Refresh sandbox status</button><button class="button secondary" id="refreshPayouts" type="button">Refresh</button></div></section>
+<section id="sandboxReadiness" class="admin-section-card" hidden aria-live="polite"><h2>Monnify sandbox readiness</h2><div id="sandboxReadinessResults"></div></section>\n<section id="sandboxTestResult" class="admin-section-card" hidden aria-live="polite"><h2>Sandbox payout test</h2></section>
 <p id="payoutAdminMessage" class="admin-message" role="status">Checking administrator access…</p>
 <section id="payoutAdminPanel" hidden class="admin-section-card">
 <div class="admin-stats"><article><span>Requested</span><strong id="payoutCountRequested">0</strong></article><article><span>Approved</span><strong id="payoutCountApproved">0</strong></article><article><span>Processing</span><strong id="payoutCountProcessing">0</strong></article><article><span>Paid</span><strong id="payoutCountPaid">0</strong></article></div>
 <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Provider</th><th>Amount</th><th>Bank details</th><th>Requested</th><th>Status</th><th>Founder action</th></tr></thead><tbody id="payoutAdminRows"><tr><td colspan="6">Loading…</td></tr></tbody></table></div>
 </section></main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script src="supabase.js"></script><script src="admin-payouts.js?v=sandbox-readiness-1"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script src="supabase.js"></script><script src="admin-payouts.js?v=sandbox-test-1"></script>
 </body></html>
