@@ -23,9 +23,11 @@ async function load(){
  if(provIds.length){const {data,error}=await client.from("provider_profiles").select("user_id,full_name,business_name").in("user_id",provIds);if(error){msg("Could not load provider details: "+error.message);return;} (data||[]).forEach(x=>provMap[x.user_id]=x);}
  if(provIds.length){const {data,error}=await client.from("provider_bank_accounts").select("provider_id,bank_name,bank_code,account_number,account_name,verified_at").in("provider_id",provIds);if(error){msg("Could not load saved provider bank details: "+error.message);return;} bankAccounts={};(data||[]).forEach(x=>bankAccounts[x.provider_id]=x);}
  jobs=jobs.map(j=>({...j,request:reqMap[j.request_id]||{},provider:provMap[j.provider_id]||{}}));
+ const unpaidCount=jobs.filter(j=>j.request.payment_status!=="paid").length;
+ jobs=jobs.filter(j=>j.request.payment_status==="paid");
  const earned=jobs.reduce((s,j)=>s+Number(j.provider_net||0),0),reserved=releases.filter(r=>["approved","paid"].includes(r.status)).reduce((s,r)=>s+Number(r.amount||0),0);
  el("releaseTotalEarned").textContent=money(earned);el("releaseTotalReserved").textContent=money(reserved);el("releaseTotalRemaining").textContent=money(Math.max(0,earned-reserved));
- renderJobs();renderHistory();msg("Founder access confirmed. "+jobs.length+" provider earning record(s) loaded.");
+ renderJobs();renderHistory();msg("Founder access confirmed. "+jobs.length+" paid-job earning record(s) available. "+unpaidCount+" unpaid job(s) excluded from releases.");
 }
 function renderJobs(){
  const root=el("earningReleaseJobs");root.replaceChildren();
@@ -40,7 +42,7 @@ function renderJobs(){
   const bank=bankAccounts[j.provider_id];const bankInfo=document.createElement("p");bankInfo.textContent=bank?"Saved payout account: "+bank.bank_name+" · "+bank.account_number+" · "+bank.account_name+" · Verified "+new Date(bank.verified_at).toLocaleDateString():"No saved bank account yet. Ask provider to add and verify bank details in My earnings & withdrawals.";card.append(bankInfo);
   const balance=document.createElement("p");balance.textContent="Released / approved "+money(paid)+" · Remaining "+money(remaining);card.append(balance);
   const actions=document.createElement("div");actions.className="provider-job-actions";
-  if(remaining>0&&["in_progress","awaiting_customer_confirmation","completed"].includes(status)){
+  if(j.request.payment_status==="paid"&&remaining>0&&["in_progress","awaiting_customer_confirmation","completed"].includes(status)){
    const b=document.createElement("button");b.type="button";b.className="button primary";b.textContent="Release provider payment";b.addEventListener("click",()=>createRelease(j,remaining,b));actions.append(b);
   }else{const note=document.createElement("small");note.textContent=remaining<=0?"All provider earnings for this job have been allocated.":"A release becomes available after the provider starts the paid job.";actions.append(note);}
   card.append(actions);root.append(card);
