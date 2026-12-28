@@ -75,7 +75,7 @@ function renderRequests() {
     select.addEventListener("change",()=>changeStatus(r.id,select.value,select));
     actionTd.append(select);tr.append(actionTd);
     const pricingTd=document.createElement("td");pricingTd.dataset.label="Agreed price & earnings";
-    const priceInput=document.createElement("input");priceInput.type="number";priceInput.min="1";priceInput.step="0.01";priceInput.placeholder="Agreed price";priceInput.value=r.agreed_job_value??"";priceInput.style.width="120px";priceInput.disabled=["in_progress","awaiting_customer_confirmation","completed","cancelled","declined"].includes(r.status);
+    const priceInput=document.createElement("input");priceInput.type="number";priceInput.min="1";priceInput.step="0.01";priceInput.placeholder="Agreed price";priceInput.value=r.agreed_job_value??"";priceInput.style.width="120px";priceInput.disabled=["awaiting_customer_confirmation","completed","cancelled","declined"].includes(r.status);
     const commissionInfo=document.createElement("small");commissionInfo.style.display="block";commissionInfo.textContent=r.platform_commission!=null?"MUHDORA: ₦"+Number(r.platform_commission).toLocaleString("en-NG")+" · Provider: ₦"+Number(r.provider_earnings).toLocaleString("en-NG"):"Choose an approved price band";
     const savePrice=document.createElement("button");savePrice.type="button";savePrice.className="button primary";savePrice.textContent="Set price";savePrice.disabled=priceInput.disabled;
     savePrice.addEventListener("click",()=>setJobPrice(r.id,priceInput,savePrice,commissionInfo));
