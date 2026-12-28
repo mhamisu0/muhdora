@@ -14,6 +14,33 @@ function money(value) { return "₦"+Number(value||0).toLocaleString("en-NG",{ma
 
 function updateStats() { /* Job metrics are intentionally kept off the founder overview. */ }
 
+function showRequestDetails(r){
+  let dialog=document.getElementById("requestDetailsDialog");
+  if(!dialog){
+    dialog=document.createElement("dialog");dialog.id="requestDetailsDialog";
+    dialog.style.cssText="width:min(640px,calc(100% - 24px));max-height:85vh;overflow:auto;border:0;border-radius:16px;padding:22px;box-shadow:0 20px 60px #0005";
+    dialog.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h2 style="margin:0">Job details</h2><button type="button" class="button secondary" id="closeRequestDetails">Close</button></div><div id="requestDetailsBody" style="margin-top:16px"></div>';
+    document.body.append(dialog);
+    dialog.querySelector("#closeRequestDetails").addEventListener("click",()=>dialog.close());
+    dialog.addEventListener("click",event=>{if(event.target===dialog)dialog.close();});
+  }
+  const body=dialog.querySelector("#requestDetailsBody");body.replaceChildren();
+  const fields=[
+    ["Reference",r.id],["Customer",r.contact_name],["Phone",r.phone],["Service",r.category],
+    ["Location",[r.location,r.area,r.neighborhood,r.landmark].filter(Boolean).join(" · ")],
+    ["Description",r.details],["Job status",statusNames[r.status]||r.status],
+    ["Customer payment",String(r.payment_status||"not recorded").replaceAll("_"," ").toUpperCase()],
+    ["Payment date",dateText(r.paid_at)],["Provider",providers.find(p=>p.user_id===r.provider_id)?.full_name||r.provider_id],
+    ["Agreed job value",money(r.agreed_job_value)],["MUHDORA commission",money(r.platform_commission)],
+    ["Provider earnings",money(r.provider_earnings)],["Submitted",dateText(r.created_at)]
+  ];
+  fields.forEach(([label,value])=>{const row=document.createElement("p");row.style.cssText="padding:9px 0;border-bottom:1px solid #ddd;margin:0";const strong=document.createElement("strong");strong.textContent=label+": ";row.append(strong,document.createTextNode(value==null||value===""?"—":String(value)));body.append(row);});
+  const pay=document.createElement("p");pay.style.cssText="font-weight:700;margin-top:14px;color:"+(r.payment_status==="paid"?"#16803c":"#b45309");
+  pay.textContent=r.payment_status==="paid"?"Payment confirmed by MUHDORA.":"Payment is not confirmed. Provider earnings cannot be withdrawn.";
+  body.append(pay);
+  if(typeof dialog.showModal==="function")dialog.showModal();else dialog.setAttribute("open","");
+}
+
 function renderRequests() {
   const filter = el("statusFilter").value;
   const query = (el("requestSearch")?.value||"").trim().toLowerCase();
@@ -27,7 +54,9 @@ function renderRequests() {
   shown.forEach(r=>{
     const tr=document.createElement("tr");tr.id="request-"+r.id;
     const add=(value,label,className="")=>{const td=document.createElement("td");td.dataset.label=label;td.textContent=value??"—";if(className)td.className=className;tr.append(td);};
-    add(r.id,"Request");
+    const requestTd=document.createElement("td");requestTd.dataset.label="Request";
+    const view=document.createElement("button");view.type="button";view.className="button secondary";view.textContent="View details";
+    view.addEventListener("click",()=>showRequestDetails(r));requestTd.append(view);tr.append(requestTd);
     add([r.contact_name,r.phone].filter(Boolean).join(" · "),"Customer");
     add([r.category,[r.location,r.area,r.neighborhood,r.landmark ? "Near "+r.landmark : ""].filter(Boolean).join(" · "),r.details].filter(Boolean).join(" — "),"Service & location");
     add(dateText(r.created_at),"Date submitted");
