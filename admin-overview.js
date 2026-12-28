@@ -14,7 +14,7 @@ async function start(){
  const [customers,providers,payments,commissions,earnings,wallets]=await Promise.all([
   client.from("profiles").select("id",{count:"exact",head:true}).eq("account_type","customer"),
   client.from("provider_profiles").select("user_id",{count:"exact",head:true}).eq("status","approved"),
-  client.from("wallet_transactions").select("amount").eq("transaction_type","service_payment").eq("status","successful").limit(10000),
+  client.from("service_requests").select("agreed_job_value").eq("payment_status","paid").limit(10000),
   client.from("service_requests").select("platform_commission").eq("payment_status","paid").limit(10000),
   client.from("provider_earnings").select("provider_net").eq("status","earned").limit(10000),
   client.from("wallet_accounts").select("balance").eq("currency","NGN").limit(10000)
@@ -23,7 +23,7 @@ async function start(){
  if(failed){message("Could not load all dashboard totals. "+failed.error.message);return;}
  el("overviewCustomers").textContent=Number(customers.count||0).toLocaleString();
  el("overviewProviders").textContent=Number(providers.count||0).toLocaleString();
- el("overviewPayments").textContent=money(total(payments.data,"amount"));
+ el("overviewPayments").textContent=money(total(payments.data,"agreed_job_value"));
  el("overviewCommission").textContent=money(total(commissions.data,"platform_commission"));
  el("overviewProviderEarnings").textContent=money(total(earnings.data,"provider_net"));
  el("overviewWalletBalances").textContent=money(total(wallets.data,"balance"));
