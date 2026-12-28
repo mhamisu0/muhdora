@@ -112,6 +112,7 @@ async function loadPayoutBanks(){
   if(error||!Array.isArray(data?.banks)){select.innerHTML='<option value="">Banks unavailable — refresh and try again</option>';el("payoutMessage").textContent="Could not load bank list: "+(data?.error||error?.message||"Unknown error");return;}
   select.innerHTML='<option value="">Choose your bank</option>';
   data.banks.sort((a,b)=>a.name.localeCompare(b.name)).forEach(bank=>{const option=document.createElement("option");option.value=bank.code;option.textContent=bank.name;option.dataset.name=bank.name;select.append(option);});
+  const savedSelect=el("savedBankSelect");if(savedSelect){savedSelect.innerHTML='<option value="">Choose your bank</option>';data.banks.forEach(bank=>{const option=document.createElement("option");option.value=bank.code;option.textContent=bank.name;option.dataset.name=bank.name;savedSelect.append(option);});}
   payoutBanksLoaded=true;
 }
 async function loadSavedBankAccount(){
