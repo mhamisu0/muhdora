@@ -57,7 +57,7 @@ async function loadJobs(){
   if(earningError){el("providerMessage").textContent="Jobs loaded, but earnings could not be loaded: "+earningError.message;return;}
   earnings=earningData||[];
   if(el("providerEarningsTotal"))el("providerEarningsTotal").textContent="₦"+earnings.reduce((sum,e)=>sum+Number(e.provider_net||0),0).toLocaleString("en-NG");
-  if(el("providerPayoutPanel")){await loadPayouts();await loadPayoutBanks();}
+  if(el("providerPayoutPanel")){await loadPayouts();await loadPayoutBanks();await loadSavedBankAccount();}
   if(el("providerJobTotal"))el("providerJobTotal").textContent=jobs.length;
   if(el("providerJobPending"))el("providerJobPending").textContent=jobs.filter(j=>j.status==="pending").length;
   if(el("providerJobProgress"))el("providerJobProgress").textContent=jobs.filter(j=>j.status==="in_progress").length;
@@ -114,6 +114,38 @@ async function loadPayoutBanks(){
   data.banks.sort((a,b)=>a.name.localeCompare(b.name)).forEach(bank=>{const option=document.createElement("option");option.value=bank.code;option.textContent=bank.name;option.dataset.name=bank.name;select.append(option);});
   payoutBanksLoaded=true;
 }
+async function loadSavedBankAccount(){
+  if(!el("savedBankAccountForm"))return;
+  const {data,error}=await client.from("provider_bank_accounts").select("bank_code,bank_name,account_number,account_name,verified_at").eq("provider_id",currentUser.id).maybeSingle();
+  if(error){el("savedBankMessage").textContent="Could not load saved bank details: "+error.message;return;}
+  if(!data){el("savedBankMessage").textContent="No bank account saved yet. Add and verify your account below.";return;}
+  const bank=el("savedBankSelect");await loadPayoutBanks();
+  bank.value=data.bank_code;el("savedBankAccountNumber").value=data.account_number;el("savedBankAccountName").value=data.account_name;
+  el("savedBankMessage").textContent="Verified bank account saved · Updated "+new Date(data.verified_at).toLocaleString()+".";
+}
+async function verifySavedBankAccount(){
+  const bank=el("savedBankSelect").selectedOptions[0],account=el("savedBankAccountNumber").value.trim(),button=el("verifySavedBank");
+  if(!bank?.value||!/^\\d{10}$/.test(account)){el("savedBankMessage").textContent="Choose a bank and enter the 10-digit account number.";return;}
+  button.disabled=true;button.textContent="Verifying…";
+  const {data,error}=await client.functions.invoke("provider-payout-support",{body:{action:"verify_account",accountNumber:account,bankCode:bank.value}});
+  button.disabled=false;button.textContent="Verify account";
+  if(error||!data?.accountName){el("savedBankAccountName").value="";el("savedBankMessage").textContent="Verification failed: "+(data?.error||error?.message||"Check the details.");return;}
+  el("savedBankAccountName").value=data.accountName;el("savedBankMessage").textContent="Account name verified. Save your bank details.";
+}
+async function saveBankAccount(event){
+  event.preventDefault();
+  const bank=el("savedBankSelect").selectedOptions[0],account=el("savedBankAccountNumber").value.trim(),name=el("savedBankAccountName").value.trim(),button=el("saveSavedBank");
+  if(!bank?.value||!/^\\d{10}$/.test(account)||!name){el("savedBankMessage").textContent="Verify your bank and account number before saving.";return;}
+  button.disabled=true;el("savedBankMessage").textContent="Saving verified bank details…";
+  const {error}=await client.from("provider_bank_accounts").upsert({provider_id:currentUser.id,bank_code:bank.value,bank_name:bank.dataset.name||bank.textContent,account_number:account,account_name:name,verified_at:new Date().toISOString(),updated_at:new Date().toISOString()},{onConflict:"provider_id"});
+  button.disabled=false;
+  if(error){el("savedBankMessage").textContent="Could not save bank details: "+error.message;return;}
+  el("savedBankMessage").textContent="Your verified bank details have been saved securely. MUHDORA admin can now view them for payouts.";
+}
+el("verifySavedBank")?.addEventListener("click",verifySavedBankAccount);
+el("savedBankSelect")?.addEventListener("change",()=>{el("savedBankAccountName").value="";});
+el("savedBankAccountNumber")?.addEventListener("input",()=>{el("savedBankAccountName").value="";});
+el("savedBankAccountForm")?.addEventListener("submit",saveBankAccount);
 async function verifyPayoutAccount(){
   const bank=el("payoutBank").selectedOptions[0],account=el("payoutAccountNumber").value.trim(),button=el("verifyPayoutAccount");
   if(!bank?.value||!/^\d{10}$/.test(account)){el("payoutMessage").textContent="Choose a bank and enter the 10-digit account number first.";return;}
