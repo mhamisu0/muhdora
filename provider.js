@@ -71,13 +71,29 @@ async function loadPayouts(){
   if(error){el("payoutMessage").textContent="Could not load payout history: "+error.message;return;}
   payoutRequests=data||[];
   const earned=earnings.reduce((s,e)=>s+Number(e.provider_net||0),0);
+  const {data:releaseRows,error:releaseError}=await client.from("provider_earning_releases").select("amount,status,request_id,transfer_reference,admin_note,created_at,paid_at").eq("provider_id",currentUser.id).order("created_at",{ascending:false});
+  if(releaseError){el("payoutMessage").textContent="Could not load staged earnings: "+releaseError.message;return;}
+  const staged=releaseRows||[];
+  const releaseAllocated=staged.filter(r=>["approved","paid"].includes(r.status)).reduce((s,r)=>s+Number(r.amount||0),0);
+  const actuallyReleased=staged.filter(r=>r.status==="paid").reduce((s,r)=>s+Number(r.amount||0),0);
+  const awaitingTransfer=staged.filter(r=>r.status==="approved").reduce((s,r)=>s+Number(r.amount||0),0);
   const reserved=payoutRequests.filter(p=>["requested","approved","processing","paid"].includes(p.status)).reduce((s,p)=>s+Number(p.amount||0),0);
-  const available=Math.max(0,earned-reserved);
+  const available=Math.max(0,earned-releaseAllocated-reserved);
+  if(el("payoutReleased"))el("payoutReleased").textContent="₦"+actuallyReleased.toLocaleString("en-NG");
+  if(el("payoutAwaitingRelease"))el("payoutAwaitingRelease").textContent="₦"+awaitingTransfer.toLocaleString("en-NG");
   el("payoutEarned").textContent="₦"+earned.toLocaleString("en-NG");
   el("payoutReserved").textContent="₦"+reserved.toLocaleString("en-NG");
   el("payoutAvailable").textContent="₦"+available.toLocaleString("en-NG");
   el("payoutAmount").max=available.toFixed(2);
   const history=el("providerPayoutHistory");history.replaceChildren();
+  staged.forEach(item=>{
+    const card=document.createElement("article");card.className="provider-job-card";
+    const title=document.createElement("h3");title.textContent="Partial earning release · ₦"+Number(item.amount).toLocaleString("en-NG")+" · "+String(item.status).toUpperCase();card.append(title);
+    const date=document.createElement("small");date.textContent="Recorded "+new Date(item.created_at).toLocaleString();card.append(date);
+    if(item.transfer_reference){const ref=document.createElement("p");ref.textContent="Transfer reference: "+item.transfer_reference;card.append(ref);}
+    if(item.admin_note){const note=document.createElement("p");note.textContent="MUHDORA note: "+item.admin_note;card.append(note);}
+    history.append(card);
+  });
   if(!payoutRequests.length){const p=document.createElement("p");p.className="provider-empty";p.textContent="You have not made a withdrawal request yet.";history.append(p);return;}
   payoutRequests.forEach(item=>{
     const card=document.createElement("article");card.className="provider-job-card";
