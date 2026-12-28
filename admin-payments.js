@@ -28,8 +28,33 @@ function render(){
   tr.append(td);rows.append(tr);
  });
  const h=el("paymentHistoryRows");h.replaceChildren();
- if(!history.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=5;td.textContent="No confirmed payments recorded yet.";tr.append(td);h.append(tr);}
- history.forEach(x=>{const j=jobs.find(z=>z.id===x.service_request_id)||{};const tr=document.createElement("tr");const add=(v,l)=>{const td=document.createElement("td");td.dataset.label=l;td.textContent=v||"—";tr.append(td);};add(new Date(x.created_at).toLocaleString(),"Recorded");add([j.contact_name,j.category,x.service_request_id].filter(Boolean).join(" · "),"Customer / job");add(money(x.amount),"Amount received");add(String(x.payment_method||"").replaceAll("_"," ").toUpperCase(),"Method");add(x.payment_reference,"Payment reference");h.append(tr);});
+ const auditedIds=new Set(history.map(x=>x.service_request_id));
+ const legacyPaid=jobs.filter(j=>j.payment_status==="paid"&&!auditedIds.has(j.id));
+ const historyItems=[
+  ...history.map(x=>({kind:"audit",date:x.received_at||x.created_at,record:x})),
+  ...legacyPaid.map(j=>({kind:"legacy",date:j.paid_at||j.created_at,job:j}))
+ ].sort((a,b)=>new Date(b.date||0)-new Date(a.date||0));
+ if(!historyItems.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=5;td.textContent="No paid jobs or confirmed payment records yet.";tr.append(td);h.append(tr);}
+ historyItems.forEach(item=>{
+  const tr=document.createElement("tr");
+  const add=(v,l)=>{const td=document.createElement("td");td.dataset.label=l;td.textContent=v||"—";tr.append(td);};
+  if(item.kind==="audit"){
+   const x=item.record,j=jobs.find(z=>z.id===x.service_request_id)||{};
+   add(item.date?new Date(item.date).toLocaleString():"—","Recorded");
+   add([j.contact_name,j.category,x.service_request_id].filter(Boolean).join(" · "),"Customer / job");
+   add(money(x.amount),"Amount received");
+   add(String(x.payment_method||"").replaceAll("_"," ").toUpperCase(),"Method");
+   add(x.payment_reference,"Payment reference");
+  }else{
+   const j=item.job;
+   add(item.date?new Date(item.date).toLocaleString():"Date unavailable","Previously marked paid");
+   add([j.contact_name,j.category,j.id].filter(Boolean).join(" · "),"Customer / job");
+   add(money(j.agreed_job_value),"Recorded job amount");
+   add("Not recorded (legacy)","Method");
+   add("Not recorded in legacy record","Payment reference");
+  }
+  h.append(tr);
+ });
  const unpaid=jobs.filter(j=>j.payment_status!=="paid"),paid=jobs.filter(j=>j.payment_status==="paid");
  el("unpaidTotal").textContent=money(unpaid.reduce((s,j)=>s+Number(j.agreed_job_value||0),0));el("unpaidCount").textContent=unpaid.length+" jobs";
  el("paidTotal").textContent=money(paid.reduce((s,j)=>s+Number(j.agreed_job_value||0),0));el("paidCount").textContent=paid.length+" jobs";
