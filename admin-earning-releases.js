@@ -1,6 +1,6 @@
 const client=window.muhdoraSupabase,el=id=>document.getElementById(id);
 const money=n=>"₦"+Number(n||0).toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2});
-let jobs=[],releases=[];
+let jobs=[],releases=[],bankAccounts={};
 const msg=t=>el("releaseMessage").textContent=t;
 async function start(){
  const {data:{session},error}=await client.auth.getSession();
@@ -21,6 +21,7 @@ async function load(){
  let reqMap={},provMap={};
  if(reqIds.length){const {data,error}=await client.from("service_requests").select("id,category,status,payment_status,location").in("id",reqIds);if(error){msg("Could not load job details: "+error.message);return;} (data||[]).forEach(x=>reqMap[x.id]=x);}
  if(provIds.length){const {data,error}=await client.from("provider_profiles").select("user_id,full_name,business_name").in("user_id",provIds);if(error){msg("Could not load provider details: "+error.message);return;} (data||[]).forEach(x=>provMap[x.user_id]=x);}
+ if(provIds.length){const {data,error}=await client.from("provider_bank_accounts").select("provider_id,bank_name,bank_code,account_number,account_name,verified_at").in("provider_id",provIds);if(error){msg("Could not load saved provider bank details: "+error.message);return;} bankAccounts={};(data||[]).forEach(x=>bankAccounts[x.provider_id]=x);}
  jobs=jobs.map(j=>({...j,request:reqMap[j.request_id]||{},provider:provMap[j.provider_id]||{}}));
  const earned=jobs.reduce((s,j)=>s+Number(j.provider_net||0),0),reserved=releases.filter(r=>["approved","paid"].includes(r.status)).reduce((s,r)=>s+Number(r.amount||0),0);
  el("releaseTotalEarned").textContent=money(earned);el("releaseTotalReserved").textContent=money(reserved);el("releaseTotalRemaining").textContent=money(Math.max(0,earned-reserved));
@@ -36,6 +37,7 @@ function renderJobs(){
   const h=document.createElement("h3");h.textContent=(j.request.category||"Service job")+" · "+(j.provider.full_name||j.provider.business_name||"Provider");card.append(h);
   const info=document.createElement("p");info.textContent="Job: "+j.request_id+" · Status: "+status.replaceAll("_"," ")+" · Payment: "+j.request.payment_status;card.append(info);
   const sums=document.createElement("p");sums.textContent="Job value "+money(j.job_value)+" · MUHDORA commission "+money(j.platform_commission)+" · Provider total "+money(j.provider_net);card.append(sums);
+  const bank=bankAccounts[j.provider_id];const bankInfo=document.createElement("p");bankInfo.textContent=bank?"Saved payout account: "+bank.bank_name+" · "+bank.account_number+" · "+bank.account_name+" · Verified "+new Date(bank.verified_at).toLocaleDateString():"No saved bank account yet. Ask provider to add and verify bank details in My earnings & withdrawals.";card.append(bankInfo);
   const balance=document.createElement("p");balance.textContent="Released / approved "+money(paid)+" · Remaining "+money(remaining);card.append(balance);
   const actions=document.createElement("div");actions.className="provider-job-actions";
   if(remaining>0&&["in_progress","awaiting_customer_confirmation","completed"].includes(status)){
