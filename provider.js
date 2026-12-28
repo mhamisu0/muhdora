@@ -48,14 +48,22 @@ async function submitProviderApplication(event){
 }
 
 async function loadJobs(){
-  const {data,error}=await client.from("service_requests").select("id,category,location,area,neighborhood,landmark,details,preferred_date,contact_name,phone,status,created_at,agreed_job_value,platform_commission,provider_earnings,provider_arrived_at,provider_arrival_location,provider_arrival_note").eq("provider_id",currentUser.id).order("created_at",{ascending:false});
+  const {data,error}=await client.from("service_requests").select("id,category,location,area,neighborhood,landmark,details,preferred_date,contact_name,phone,status,payment_status,created_at,agreed_job_value,platform_commission,provider_earnings,provider_arrived_at,provider_arrival_location,provider_arrival_note").eq("provider_id",currentUser.id).order("created_at",{ascending:false});
   if(error){el("providerMessage").textContent="Could not load assigned jobs: "+error.message;return;}
   jobs=data||[];
   const {data:locationData}=await client.from("request_live_locations").select("request_id,latitude,longitude,accuracy_m,updated_at,expires_at").eq("provider_id",currentUser.id).eq("admin_forwarded",true).eq("customer_sharing",true).gt("expires_at",new Date().toISOString());
   forwardedLocations=locationData||[];
   const {data:earningData,error:earningError}=await client.from("provider_earnings").select("request_id,job_value,platform_commission,provider_net,earned_at").eq("provider_id",currentUser.id).eq("status","earned").order("earned_at",{ascending:false});
   if(earningError){el("providerMessage").textContent="Jobs loaded, but earnings could not be loaded: "+earningError.message;return;}
-  earnings=earningData||[];
+  const earningRows=earningData||[];
+  const earningRequestIds=[...new Set(earningRows.map(x=>x.request_id))];
+  let paidRequestIds=new Set();
+  if(earningRequestIds.length){
+    const {data:paidJobs,error:paidJobsError}=await client.from("service_requests").select("id").in("id",earningRequestIds).eq("payment_status","paid");
+    if(paidJobsError){el("providerMessage").textContent="Earnings loaded, but payment status could not be verified: "+paidJobsError.message;return;}
+    paidRequestIds=new Set((paidJobs||[]).map(x=>x.id));
+  }
+  earnings=earningRows.filter(x=>paidRequestIds.has(x.request_id));
   if(el("providerEarningsTotal"))el("providerEarningsTotal").textContent="₦"+earnings.reduce((sum,e)=>sum+Number(e.provider_net||0),0).toLocaleString("en-NG");
   if(el("providerPayoutPanel")){await loadPayouts();await loadPayoutBanks();await loadSavedBankAccount();}
   if(el("providerJobTotal"))el("providerJobTotal").textContent=jobs.length;
