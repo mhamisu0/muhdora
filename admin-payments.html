@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1f33"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css?v=notify-compact-1"><link rel="stylesheet" href="admin.css?v=payment-management-1"><title>Customer Payments | MUHDORA</title></head>
+<body class="admin-page">
+<header class="topbar"><a class="brand" href="admin.html"><span class="brand-mark">M</span><span>MUHDORA<small>FOUNDER CONTROL</small></span></a><div class="account-nav"><a href="./">Marketplace</a><button class="portal-menu-toggle" id="portalMenuOpen" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="portalDrawer"><span></span><span></span><span></span></button></div></header>
+<div class="portal-menu-backdrop" id="portalMenuBackdrop" hidden></div>
+<aside class="portal-drawer" id="portalDrawer" aria-label="Administrator navigation" aria-hidden="true">
+<div class="portal-drawer-head"><a class="brand" href="admin.html"><span class="brand-mark">M</span><span>MUHDORA<small>FOUNDER CONTROL</small></span></a><button class="portal-menu-close" id="portalMenuClose" type="button" aria-label="Close menu">×</button></div>
+<div class="portal-user"><span class="portal-user-avatar" id="portalUserAvatar">M</span><div><strong id="portalUserName">Administrator</strong><small id="portalUserEmail">Founder control account</small></div></div>
+<nav class="portal-drawer-links" aria-label="Administrator menu">
+<a href="admin.html" data-menu-link><span>⌂</span>Dashboard / Home</a><a href="admin-jobs.html" data-menu-link><span>▤</span>Manage all jobs</a><a href="admin-payments.html" data-menu-link><span>₦</span>Customer payments</a><a href="admin-payouts.html" data-menu-link><span>⇧</span>Provider payouts</a><a href="admin-earning-releases.html" data-menu-link><span>◷</span>Partial earning releases</a><a href="job-history.html?status=all" data-menu-link><span>▤</span>All job history</a><a href="./" data-menu-link><span>◇</span>Marketplace</a>
+</nav><div class="portal-drawer-footer"><a href="notifications-page.html" data-menu-link><span>♧</span>Notifications</a><a href="settings.html" data-menu-link><span>⚙</span>Settings</a><a href="#" id="adminSignOut"><span>↪</span>Logout</a></div></aside>
+<main class="admin-wrap">
+<section class="admin-heading"><div><span class="eyebrow">FOUNDER CONTROL</span><h1>Customer Payments</h1><p>Track unpaid jobs, confirm money actually received, and keep a permanent payment record.</p></div><button class="button secondary" id="refreshPayments" type="button">Refresh payments</button></section>
+<p id="paymentAdminMessage" class="admin-message" role="status">Checking administrator access…</p>
+<section id="paymentAdminPanel" hidden>
+<div class="admin-stats">
+<article><span>Total unpaid</span><strong id="unpaidTotal">₦0</strong><small id="unpaidCount">0 jobs</small></article>
+<article><span>Total confirmed</span><strong id="paidTotal">₦0</strong><small id="paidCount">0 jobs</small></article>
+<article><span>Payments recorded</span><strong id="paymentRecordCount">0</strong><small>Verified entries</small></article>
+</div>
+<section class="admin-section-card">
+<div class="admin-list-head"><div><h2>Job payment register</h2><p>Only confirm a payment after the funds have reached MUHDORA and you have checked the transaction.</p></div><div class="admin-filters"><label>Search<input id="paymentSearch" type="search" placeholder="Reference, customer, phone, service…"></label><label>Payment status<select id="paymentFilter"><option value="all">All payments</option><option value="unpaid">Unpaid</option><option value="paid">Paid</option></select></label></div></div>
+<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Job / Customer</th><th>Service & location</th><th>Agreed amount</th><th>Payment status</th><th>Payment reference</th><th>Action</th></tr></thead><tbody id="paymentRows"><tr><td colspan="6">Loading payment records…</td></tr></tbody></table></div>
+</section>
+<section class="admin-section-card"><h2>Payment history</h2><p>Confirmed payments recorded by an administrator. Entries are retained for audit.</p><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Recorded</th><th>Customer / job</th><th>Amount received</th><th>Method</th><th>Payment reference</th></tr></thead><tbody id="paymentHistoryRows"><tr><td colspan="5">Loading history…</td></tr></tbody></table></div></section>
+</section></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script src="supabase.js"></script><script src="admin-payments.js?v=1"></script><script src="portal-menu.js"></script><script src="notifications.js?v=admin-notify-fix-1"></script><script src="portal-logout.js?v=1"></script>
+</body></html>
