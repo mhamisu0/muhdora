@@ -126,7 +126,7 @@ async function loadSavedBankAccount(){
 }
 async function verifySavedBankAccount(){
   const bank=el("savedBankSelect").selectedOptions[0],account=el("savedBankAccountNumber").value.trim(),button=el("verifySavedBank");
-  if(!bank?.value||!/^\\d{10}$/.test(account)){el("savedBankMessage").textContent="Choose a bank and enter the 10-digit account number.";return;}
+  if(!bank?.value||!/^\d{10}$/.test(account)){el("savedBankMessage").textContent="Choose a bank and enter the 10-digit account number.";return;}
   button.disabled=true;button.textContent="Verifying…";
   const {data,error}=await client.functions.invoke("provider-payout-support",{body:{action:"verify_account",accountNumber:account,bankCode:bank.value}});
   button.disabled=false;button.textContent="Verify account";
@@ -136,7 +136,7 @@ async function verifySavedBankAccount(){
 async function saveBankAccount(event){
   event.preventDefault();
   const bank=el("savedBankSelect").selectedOptions[0],account=el("savedBankAccountNumber").value.trim(),name=el("savedBankAccountName").value.trim(),button=el("saveSavedBank");
-  if(!bank?.value||!/^\\d{10}$/.test(account)||!name){el("savedBankMessage").textContent="Verify your bank and account number before saving.";return;}
+  if(!bank?.value||!/^\d{10}$/.test(account)||!name){el("savedBankMessage").textContent="Verify your bank and account number before saving.";return;}
   button.disabled=true;el("savedBankMessage").textContent="Saving verified bank details…";
   const {error}=await client.from("provider_bank_accounts").upsert({provider_id:currentUser.id,bank_code:bank.value,bank_name:bank.dataset.name||bank.textContent,account_number:account,account_name:name,verified_at:new Date().toISOString(),updated_at:new Date().toISOString()},{onConflict:"provider_id"});
   button.disabled=false;
