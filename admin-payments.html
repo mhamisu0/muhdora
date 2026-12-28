@@ -16,13 +16,13 @@
 <div class="admin-stats">
 <article><span>Total unpaid</span><strong id="unpaidTotal">₦0</strong><small id="unpaidCount">0 jobs</small></article>
 <article><span>Total confirmed</span><strong id="paidTotal">₦0</strong><small id="paidCount">0 jobs</small></article>
-<article><span>Payments recorded</span><strong id="paymentRecordCount">0</strong><small>Verified entries</small></article>
+<article><span>New audit entries</span><strong id="paymentRecordCount">0</strong><small>Verified entries</small></article>
 </div>
 <section class="admin-section-card">
 <div class="admin-list-head"><div><h2>Job payment register</h2><p>Only confirm a payment after the funds have reached MUHDORA and you have checked the transaction.</p></div><div class="admin-filters"><label>Search<input id="paymentSearch" type="search" placeholder="Reference, customer, phone, service…"></label><label>Payment status<select id="paymentFilter"><option value="all">All payments</option><option value="unpaid">Unpaid</option><option value="paid">Paid</option></select></label></div></div>
 <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Job / Customer</th><th>Service & location</th><th>Agreed amount</th><th>Payment status</th><th>Payment reference</th><th>Action</th></tr></thead><tbody id="paymentRows"><tr><td colspan="6">Loading payment records…</td></tr></tbody></table></div>
 </section>
-<section class="admin-section-card"><h2>Payment history</h2><p>Confirmed payments recorded by an administrator. Entries are retained for audit.</p><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Recorded</th><th>Customer / job</th><th>Amount received</th><th>Method</th><th>Payment reference</th></tr></thead><tbody id="paymentHistoryRows"><tr><td colspan="5">Loading history…</td></tr></tbody></table></div></section>
+<section class="admin-section-card"><h2>Payment history</h2><p>Newly audited payments and older jobs already marked paid. Older records are clearly labelled when transfer details were not captured.</p><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Recorded</th><th>Customer / job</th><th>Amount received</th><th>Method</th><th>Payment reference</th></tr></thead><tbody id="paymentHistoryRows"><tr><td colspan="5">Loading history…</td></tr></tbody></table></div></section>
 </section></main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script src="supabase.js"></script><script src="admin-payments.js?v=1"></script><script src="portal-menu.js"></script><script src="notifications.js?v=admin-notify-fix-1"></script><script src="portal-logout.js?v=1"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script src="supabase.js"></script><script src="admin-payments.js?v=2"></script><script src="portal-menu.js"></script><script src="notifications.js?v=admin-notify-fix-1"></script><script src="portal-logout.js?v=1"></script>
 </body></html>
