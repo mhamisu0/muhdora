@@ -79,26 +79,25 @@
 .admin-page .admin-overview-link:hover{border-color:#168b7b;transform:translateY(-1px)}
 @media(max-width:600px){.admin-page .admin-overview-stats{grid-template-columns:1fr 1fr;gap:9px}.admin-page .admin-overview-stats article{min-height:120px;padding:15px 12px}.admin-page .admin-overview-links{grid-template-columns:1fr}}
 
-/* Modern payout safety notice */
+/* Compact, modern payout safety notice */
 .admin-page .payout-safety-warning{
-  display:flex;align-items:flex-start;gap:16px;margin:18px 0 22px;padding:20px 22px;
-  background:linear-gradient(135deg,#fffaf0 0%,#fff6e4 100%);
-  border:1px solid #f1d8a7;border-left:5px solid #d99a28;border-radius:16px;
-  box-shadow:0 8px 24px rgba(112,78,20,.07);color:#45351d;
-  font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  display:flex;align-items:center;gap:11px;margin:12px 0 16px;padding:12px 15px;
+  background:#fffaf0;border:1px solid #f0dfbd;border-radius:12px;
+  color:#514126;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
 }
 .admin-page .payout-safety-icon{
-  display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:12px;
-  background:#f5dfb5;color:#80520c;font-size:22px;font-weight:850;line-height:1;
+  display:grid;place-items:center;flex:0 0 27px;width:27px;height:27px;
+  border-radius:50%;background:#f8e8c7;color:#95620f;font-size:15px;font-weight:800;line-height:1;
 }
 .admin-page .payout-safety-content{min-width:0}
-.admin-page .payout-safety-kicker{display:block;margin:1px 0 5px;color:#9a6816;font-size:10px;font-weight:850;letter-spacing:.14em}
-.admin-page .payout-safety-warning h2{margin:0 0 9px;color:#302719;font-size:clamp(17px,2vw,20px);font-weight:780;letter-spacing:-.025em;line-height:1.25}
-.admin-page .payout-safety-warning p{margin:0 0 9px;color:#5f4c30;font-size:13px;line-height:1.65}
-.admin-page .payout-safety-warning strong{color:#382b18;font-weight:800}
-.admin-page .payout-safety-footnote{display:inline-flex;margin-top:2px;padding:6px 9px;border-radius:8px;background:rgba(217,154,40,.12);color:#80520c;font-size:11px;font-weight:750;line-height:1.4}
+.admin-page .payout-safety-warning h2{
+  margin:0 0 3px;color:#332b1e;font-size:13px;font-weight:750;letter-spacing:-.01em;line-height:1.35;
+}
+.admin-page .payout-safety-warning p{margin:0;color:#65563d;font-size:11.5px;line-height:1.5}
+.admin-page .payout-safety-warning strong{color:#40331f;font-weight:750}
 @media(max-width:600px){
- .admin-page .payout-safety-warning{gap:11px;margin:14px 0 18px;padding:16px 13px;border-radius:13px}
- .admin-page .payout-safety-icon{flex-basis:32px;width:32px;height:32px;border-radius:10px;font-size:19px}
- .admin-page .payout-safety-warning p{font-size:12px;line-height:1.6}
+  .admin-page .payout-safety-warning{gap:9px;margin:10px 0 14px;padding:10px 11px;border-radius:10px}
+  .admin-page .payout-safety-icon{flex-basis:25px;width:25px;height:25px;font-size:14px}
+  .admin-page .payout-safety-warning h2{font-size:12.5px}
+  .admin-page .payout-safety-warning p{font-size:11px;line-height:1.45}
 }
