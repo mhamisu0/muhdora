@@ -4,14 +4,11 @@
 <header class="topbar"><a class="brand" href="admin.html"><span class="brand-mark">M</span><span>MUHDORA<small>FOUNDER CONTROL</small></span></a><div class="account-nav"><a href="./">Marketplace</a></div></header>
 <main class="admin-wrap">
 <section class="admin-heading"><div><span class="eyebrow">FOUNDER CONTROL</span><h1>Provider payouts</h1><p>Review withdrawals. This dashboard records payout status; it does not initiate live bank transfers. Sandbox tests cannot move live funds.</p></div><div class="admin-actions"><button class="button secondary" id="checkSandboxReadiness" type="button">Check free sandbox setup</button><button class="button secondary" id="sandboxTestStatus" type="button">Refresh sandbox status</button><button class="button secondary" id="refreshPayouts" type="button">Refresh</button></div></section>
-<section class="payout-safety-warning" role="alert" aria-labelledby="payoutSafetyTitle">
-<div class="payout-safety-icon" aria-hidden="true">!</div>
+<section class="payout-safety-warning" role="note" aria-labelledby="payoutSafetyTitle">
+<span class="payout-safety-icon" aria-hidden="true">!</span>
 <div class="payout-safety-content">
-<span class="payout-safety-kicker">PAYOUT SAFETY</span>
-<h2 id="payoutSafetyTitle">Before recording a payout</h2>
-<p><strong>APPROVED</strong> and <strong>PROCESSING</strong> are status updates only — they do not mean money has been sent. MUHDORA does not make a bank transfer from this page.</p>
-<p>Choose <strong>Record verified transfer</strong> only after you have independently confirmed that the real money left MUHDORA and reached the provider. Enter the genuine bank transfer reference. Test and sandbox references are rejected.</p>
-<span class="payout-safety-footnote">Never record a test transaction as a real payout.</span>
+<h2 id="payoutSafetyTitle">Payouts are not sent automatically</h2>
+<p><strong>Approved</strong> and <strong>Processing</strong> are status updates only. Record a payout as paid only after the funds reach the provider, using the genuine bank reference. Test references are blocked.</p>
 </div>
 </section>
 <section id="sandboxReadiness" class="admin-section-card" hidden aria-live="polite"><h2>Monnify sandbox readiness</h2><div id="sandboxReadinessResults"></div></section>
