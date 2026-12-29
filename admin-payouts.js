@@ -63,18 +63,18 @@ function render(){
   add(money(p.amount),"Amount");
   add([p.bank_name||p.bank_code,"Code: "+p.bank_code,"Account: "+p.account_number,p.account_name].filter(Boolean).join(" · "),"Bank details");
   add(new Date(p.created_at).toLocaleString(),"Requested");
-  add(p.status.toUpperCase()+(p.admin_note?" · "+p.admin_note:""),"Status");
+  add(p.status.toUpperCase()+(p.admin_note?" · "+p.admin_note:"")+(p.status==="paid"&&p.processed_at?" · Verified "+new Date(p.processed_at).toLocaleString():""),"Status");
   const td=document.createElement("td");td.dataset.label="Founder action";
   if(p.status==="requested"){td.append(actionButton("Approve","approved",p),actionButton("Reject","rejected",p));}
   if(p.status==="approved"){td.append(actionButton("Mark processing","processing",p));if(p.id==="3e1c1d6f-a512-4799-83cf-cc7a6f0b749d"){const test=document.createElement("button");test.type="button";test.className="button secondary";test.textContent="Run ₦50,000 sandbox test";test.dataset.sandboxTest="true";test.addEventListener("click",()=>runSandboxTest(p.id));td.append(test);}}
-  if(p.status==="approved"||p.status==="processing"){td.append(actionButton("Record as paid","paid",p,true));}
+  if(p.status==="approved"||p.status==="processing"){td.append(actionButton("Record verified transfer","paid",p,true));}
   if(p.status==="paid"&&p.monnify_reference){const ref=document.createElement("small");ref.textContent="Transfer ref: "+p.monnify_reference;td.append(ref);}
   if(!td.childElementCount)td.textContent="No action available";
   tr.append(td);body.append(tr);
  });
 }
 async function load(){
- const {data,error}=await client.from("provider_payout_requests").select("id,provider_id,amount,bank_name,bank_code,account_number,account_name,status,monnify_reference,admin_note,created_at,processed_at").order("created_at",{ascending:false});
+ const {data,error}=await client.from("provider_payout_requests").select("id,provider_id,amount,bank_name,bank_code,account_number,account_name,status,monnify_reference,admin_note,created_at,processed_at,processed_by").order("created_at",{ascending:false});
  if(error){message("Could not load payout requests: "+error.message);return;}
  payoutRows=data||[];
  const ids=[...new Set(payoutRows.map(p=>p.provider_id))];
@@ -87,8 +87,14 @@ async function review(row,decision,button,needsReference){
  if(note===null)return;
  let reference=null;
  if(decision==="rejected"&&!note.trim()){message("Please provide a rejection reason.");return;}
- if(needsReference){reference=prompt("Enter the verified bank / Monnify transfer reference. Only do this after the transfer is confirmed:");if(!reference||reference.trim().length<4)return;}
- if(decision==="paid"&&!confirm("Confirm that this payout has already been transferred successfully and independently verified? This only records the result; it does not send money."))return;
+ if(needsReference){
+  alert("WARNING: This does not send money. Continue only if you have already completed the real bank transfer and independently confirmed the provider received it. Never use a Monnify sandbox/test reference.");
+  reference=prompt("Enter the REAL bank transfer reference from the successful live transfer. Sandbox/test references are not accepted:");
+  if(!reference||reference.trim().length<4){message("A valid real transfer reference is required. Payout remains "+row.status.toUpperCase()+".");return;}
+  const phrase=prompt("Type TRANSFER SENT to confirm that the real funds have already reached the provider:");
+  if(phrase!=="TRANSFER SENT"){message("Confirmation did not match. Payout remains "+row.status.toUpperCase()+".");return;}
+ }
+ if(decision==="paid"&&!confirm("FINAL WARNING: Have you completed the live bank transfer and verified that the provider received the money? This action only records the transfer; it does NOT send money. Continue?"))return;
  button.disabled=true;
  const {data,error}=await client.functions.invoke("admin-provider-payout-review",{body:{payoutId:row.id,decision,adminNote:note.trim()||null,monnifyReference:reference?.trim()||null}});
  button.disabled=false;
