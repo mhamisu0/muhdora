@@ -3,7 +3,7 @@
 <body class="auth-page"><div class="auth-brand"><a class="brand" href="./"><span class="brand-mark">M</span><span>MUHDORA<small>ADMINISTRATOR ACCESS</small></span></a></div>
 <main class="auth-wrap"><div class="auth-card"><span class="eyebrow">RESTRICTED ACCESS</span><h1>Administrator sign in</h1><p>This private sign-in is only for authorised MUHDORA administrators.</p>
 <form id="loginForm" class="auth-form"><input id="loginType" type="hidden" value="admin">
-<label>Administrator email<input id="loginIdentity" type="email" placeholder="Administrator email" autocomplete="username" required></label>
+<label>Administrator email<input id="loginIdentity" name="username" type="email" placeholder="Administrator email" autocomplete="username webauthn" required></label>
 <label>Password<input id="loginPassword" type="password" placeholder="Your password" autocomplete="current-password" required></label>
 <button class="button primary" type="submit">Sign in securely</button><p id="loginMessage" class="auth-message" role="status"></p></form>
 <button class="button secondary passkey-login-button" id="passkeyLoginButton" type="button">⌑ &nbsp; Sign in with fingerprint or passkey</button><p class="auth-message passkey-help">For registered administrator devices. Your biometric data stays on your device.</p><div class="auth-links"><a href="./">← Back to MUHDORA</a></div></div></main>
