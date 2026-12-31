@@ -136,7 +136,7 @@ if (passkeyButton) {
   function countPasskeyFailure(error) {
     const code = String(error?.code || error?.name || "").toLowerCase();
     const detail = String(error?.message || "").toLowerCase();
-    if (/cancel|abort|notallowed|timeout|network|passkey_disabled|not_supported|unsupported/.test(code + " " + detail)) return;
+    if (/cancel|abort|notallowed|timeout|network|disabled|not_supported|unsupported/.test(code + " " + detail)) return 0;
     const count = Number(getStored("count") || 0) + 1;
     if (count >= 4) {
       setStored("count", 0);
@@ -146,6 +146,7 @@ if (passkeyButton) {
       setStored("count", count);
       if (count === 3) passkeyStatus("Security warning: one more failed passkey sign-in will pause biometric sign-in on this device for one minute. Use your password if needed.");
     }
+    return count;
   }
   async function routePasskeyUser(user, requestedType) {
     if (!user?.id) throw new Error("Passkey sign-in did not return an account.");
@@ -186,16 +187,16 @@ if (passkeyButton) {
     try {
       const {data,error} = await client.auth.signInWithPasskey();
       if (error) {
-        countPasskeyFailure(error);
-        if (!Number(getStored("until") || 0)) passkeyStatus("Passkey sign-in was not successful: " + (error.message || "Please try again, or use your password."));
+        const failureCount = countPasskeyFailure(error);
+        if (!Number(getStored("until") || 0) && failureCount !== 3) passkeyStatus("Passkey sign-in was not successful: " + (error.message || "Please try again, or use your password."));
         return;
       }
       removeStored("count");
       removeStored("until");
       await routePasskeyUser(data?.user || data?.session?.user, el("loginType")?.value || "customer");
     } catch (error) {
-      countPasskeyFailure(error);
-      if (!Number(getStored("until") || 0)) passkeyStatus(error?.message || "Passkey sign-in could not be completed. Please use your password.");
+      const failureCount = countPasskeyFailure(error);
+      if (!Number(getStored("until") || 0) && failureCount !== 3) passkeyStatus(error?.message || "Passkey sign-in could not be completed. Please use your password.");
     } finally {
       refreshPasskeyLock();
     }
