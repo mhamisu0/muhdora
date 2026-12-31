@@ -117,6 +117,8 @@ if (passkeyButton) {
   const lockKey = "muhdora_passkey_guard_v1";
   let lockTimer = null;
   const passkeyStatus = text => message("loginMessage", text);
+  let conditionalPasskeyController = null;
+  let conditionalPasskeyStarting = false;
   const getStored = key => { try { return localStorage.getItem(lockKey + "_" + key); } catch (_) { return null; } };
   const setStored = (key,value) => { try { localStorage.setItem(lockKey + "_" + key,String(value)); } catch (_) {} };
   const removeStored = key => { try { localStorage.removeItem(lockKey + "_" + key); } catch (_) {} };
@@ -182,6 +184,10 @@ if (passkeyButton) {
       passkeyStatus("Passkey support is unavailable in this browser. Please use your email and password.");
       return;
     }
+    if (conditionalPasskeyController) {
+      conditionalPasskeyController.abort();
+      conditionalPasskeyController = null;
+    }
     passkeyButton.disabled = true;
     passkeyStatus("Waiting for your device's secure sign-in…");
     try {
@@ -201,6 +207,38 @@ if (passkeyButton) {
       refreshPasskeyLock();
     }
   });
+  // Start browser passkey autofill in the background where Conditional UI is supported.
+  // The browser only presents a passkey suggestion when the user focuses the username/email field.
+  (async () => {
+    try {
+      if (!window.PublicKeyCredential || !PublicKeyCredential.getClientCapabilities) return;
+      const capabilities = await PublicKeyCredential.getClientCapabilities();
+      if (!capabilities?.conditionalGet || conditionalPasskeyStarting) return;
+      conditionalPasskeyStarting = true;
+      conditionalPasskeyController = new AbortController();
+      const {data,error} = await client.auth.signInWithPasskey({
+        options: { mediation: "conditional", signal: conditionalPasskeyController.signal }
+      });
+      conditionalPasskeyController = null;
+      if (error) {
+        const code = String(error.code || error.name || "").toLowerCase();
+        if (!/abort|cancel|notallowed/.test(code)) console.warn("Conditional passkey sign-in:", error);
+        return;
+      }
+      if (data?.user || data?.session?.user) {
+        removeStored("count");
+        removeStored("until");
+        await routePasskeyUser(data.user || data.session.user, el("loginType")?.value || "customer");
+      }
+    } catch (error) {
+      const code = String(error?.name || error?.code || "").toLowerCase();
+      if (!/abort|cancel|notallowed/.test(code)) console.warn("Conditional passkey UI unavailable:", error);
+    } finally {
+      conditionalPasskeyController = null;
+      conditionalPasskeyStarting = false;
+    }
+  })();
+
 }
 
 const recovery=el("recoveryForm");
