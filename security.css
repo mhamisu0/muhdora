@@ -1,0 +1,10 @@
+.passkey-security-card{border-color:#dcebe8;background:linear-gradient(145deg,#fff 0%,#f6fbfa 100%)}
+.passkey-help{font-size:12px;line-height:1.55;color:#71808d;margin:10px 0 0}
+.passkey-login-button{width:100%;min-height:48px;margin-top:14px;border-radius:13px;font-weight:750}
+.passkey-list{display:grid;gap:10px;margin-top:16px}
+.passkey-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 14px;border:1px solid #e2eceb;border-radius:13px;background:#fff}
+.passkey-item-info{display:grid;gap:4px;min-width:0}
+.passkey-item-info strong{font-size:13px;color:#17384a;overflow-wrap:anywhere}
+.passkey-item-info small{font-size:11px;color:#758791;line-height:1.5}
+.passkey-remove{min-height:40px;flex:0 0 auto;padding:9px 13px}
+@media(max-width:520px){.passkey-item{align-items:flex-start;flex-direction:column}.passkey-remove{width:100%}}
