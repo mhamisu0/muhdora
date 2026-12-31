@@ -111,6 +111,97 @@ if(login) login.addEventListener("submit",async e=>{
   }
 });
 
+
+const passkeyButton = el("passkeyLoginButton");
+if (passkeyButton) {
+  const lockKey = "muhdora_passkey_guard_v1";
+  let lockTimer = null;
+  const passkeyStatus = text => message("loginMessage", text);
+  const getStored = key => { try { return localStorage.getItem(lockKey + "_" + key); } catch (_) { return null; } };
+  const setStored = (key,value) => { try { localStorage.setItem(lockKey + "_" + key,String(value)); } catch (_) {} };
+  const removeStored = key => { try { localStorage.removeItem(lockKey + "_" + key); } catch (_) {} };
+  function refreshPasskeyLock() {
+    const until = Number(getStored("until") || 0);
+    const seconds = Math.ceil((until - Date.now()) / 1000);
+    if (seconds > 0) {
+      passkeyButton.disabled = true;
+      passkeyStatus("Biometric sign-in is paused on this device for " + seconds + " seconds. You can still use your email and password.");
+      if (!lockTimer) lockTimer = setInterval(refreshPasskeyLock, 1000);
+      return;
+    }
+    if (lockTimer) { clearInterval(lockTimer); lockTimer = null; }
+    removeStored("until");
+    passkeyButton.disabled = false;
+  }
+  function countPasskeyFailure(error) {
+    const code = String(error?.code || error?.name || "").toLowerCase();
+    const detail = String(error?.message || "").toLowerCase();
+    if (/cancel|abort|notallowed|timeout|network|passkey_disabled|not_supported|unsupported/.test(code + " " + detail)) return;
+    const count = Number(getStored("count") || 0) + 1;
+    if (count >= 4) {
+      setStored("count", 0);
+      setStored("until", Date.now() + 60000);
+      refreshPasskeyLock();
+    } else {
+      setStored("count", count);
+      if (count === 3) passkeyStatus("Security warning: one more failed passkey sign-in will pause biometric sign-in on this device for one minute. Use your password if needed.");
+    }
+  }
+  async function routePasskeyUser(user, requestedType) {
+    if (!user?.id) throw new Error("Passkey sign-in did not return an account.");
+    if (requestedType === "admin") {
+      const {data:adminRecord,error} = await client.from("admin_users").select("user_id").eq("user_id",user.id).maybeSingle();
+      if (error) throw new Error("Administrator verification failed: " + error.message);
+      if (!adminRecord) { await client.auth.signOut(); throw new Error("Access denied. This account is not authorised as a MUHDORA administrator."); }
+      window.location.replace("admin.html");
+      return;
+    }
+    const {data:profile,error} = await client.from("profiles").select("id,account_type").eq("id",user.id).maybeSingle();
+    if (error) throw new Error("Account profile check failed: " + error.message);
+    if (!profile) throw new Error("Your MUHDORA profile could not be found. Please contact support.");
+    if (requestedType === "provider" && profile.account_type !== "provider") {
+      await client.auth.signOut();
+      throw new Error("This is not a service provider account. Select Customer or use a provider account.");
+    }
+    if (requestedType === "customer" && profile.account_type !== "customer") {
+      await client.auth.signOut();
+      throw new Error("This is not a customer account. Select Service Provider.");
+    }
+    window.location.replace(profile.account_type === "provider" ? "provider.html" : "./");
+  }
+  refreshPasskeyLock();
+  passkeyButton.addEventListener("click", async () => {
+    refreshPasskeyLock();
+    if (passkeyButton.disabled) return;
+    if (!window.isSecureContext || !window.PublicKeyCredential) {
+      passkeyStatus("This browser or connection does not support passkeys. Please use your email and password.");
+      return;
+    }
+    if (!client?.auth?.signInWithPasskey) {
+      passkeyStatus("Passkey support is unavailable in this browser. Please use your email and password.");
+      return;
+    }
+    passkeyButton.disabled = true;
+    passkeyStatus("Waiting for your device's secure sign-in…");
+    try {
+      const {data,error} = await client.auth.signInWithPasskey();
+      if (error) {
+        countPasskeyFailure(error);
+        if (!Number(getStored("until") || 0)) passkeyStatus("Passkey sign-in was not successful: " + (error.message || "Please try again, or use your password."));
+        return;
+      }
+      removeStored("count");
+      removeStored("until");
+      await routePasskeyUser(data?.user || data?.session?.user, el("loginType")?.value || "customer");
+    } catch (error) {
+      countPasskeyFailure(error);
+      if (!Number(getStored("until") || 0)) passkeyStatus(error?.message || "Passkey sign-in could not be completed. Please use your password.");
+    } finally {
+      refreshPasskeyLock();
+    }
+  });
+}
+
 const recovery=el("recoveryForm");
 if(recovery) recovery.addEventListener("submit",async e=>{
   e.preventDefault(); const button=recovery.querySelector('button[type="submit"]');
